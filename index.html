@@ -10,7 +10,7 @@
     --primary-light: #2e7d32;
     --bg-light: #e8f5e9;
     --white: #ffffff;
-    --border: #c8e6c9;
+    --border: #a5d6a7;
     --text: #1c2820;
   }
   * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
@@ -32,10 +32,13 @@
     background: var(--white); border-radius: 10px; padding: 20px;
     box-shadow: 0 2px 8px rgba(0,0,0,0.08); max-width: 400px; margin: 60px auto;
   }
-  input, select {
+  input[type="text"], input[type="password"], input[type="number"], input[type="date"], select {
     width: 100%; padding: 9px; margin: 6px 0 12px; border: 1px solid #bbb; border-radius: 6px;
   }
-  .container { max-width: 1280px; margin: 16px auto; padding: 0 14px; }
+  input[type="checkbox"] {
+    width: 17px; height: 17px; accent-color: var(--primary); cursor: pointer;
+  }
+  .container { max-width: 1320px; margin: 16px auto; padding: 0 14px; }
   .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
   .stat-box {
     background: var(--white); border-left: 5px solid var(--primary); padding: 14px;
@@ -54,11 +57,16 @@
     background: var(--white); color: var(--primary); cursor: pointer; font-size: 0.82rem; font-weight: 600;
   }
   .chip.active { background: var(--primary); color: var(--white); }
-  .table-wrap { overflow-x: auto; background: var(--white); border-radius: 8px; border: 1px solid var(--border); }
-  table { width: 100%; border-collapse: collapse; min-width: 950px; }
-  th { background: var(--primary); color: var(--white); text-align: left; padding: 10px; font-size: 0.85rem; }
-  td { padding: 9px 10px; border-bottom: 1px solid #eee; font-size: 0.86rem; }
-  tr:nth-child(even) { background: #f6fbf7; }
+
+  /* EXCEL STYLE TABLE */
+  .table-wrap { overflow-x: auto; background: var(--white); border-radius: 6px; border: 1.5px solid #2e7d32; }
+  table { width: 100%; border-collapse: collapse; min-width: 1000px; }
+  th, td { border: 1px solid #999; padding: 8px 10px; font-size: 0.86rem; text-align: left; }
+  th { background: var(--primary); color: var(--white); font-weight: 600; }
+  tr:nth-child(even) { background: #f4fbf5; }
+  tr.selected-row { background: #dcf5e0 !important; }
+
+  .print-header { display: none; }
   .modal {
     position: fixed; inset: 0; background: rgba(0,0,0,0.5);
     display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 100;
@@ -67,10 +75,27 @@
     background: var(--white); padding: 20px; border-radius: 10px; width: 100%; max-width: 480px;
     max-height: 90vh; overflow-y: auto;
   }
+
+  /* EXCEL LANDSCAPE PRINT STYLES */
+  @page { size: A4 landscape; margin: 10mm; }
   @media print {
     .no-print { display: none !important; }
-    body { background: white; }
-    .table-wrap { border: none; }
+    body { background: white; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .container { max-width: 100%; margin: 0; padding: 0; }
+    .print-header {
+      display: block; text-align: center; margin-bottom: 10px;
+      border-bottom: 2px solid #1b5e20; padding-bottom: 6px;
+    }
+    .table-wrap { overflow: visible; border: none; }
+    table { width: 100%; min-width: 100%; border-collapse: collapse; }
+    th, td {
+      border: 1px solid #000 !important;
+      padding: 6px 7px !important;
+      font-size: 11px !important;
+      color: #000 !important;
+    }
+    th { background: #1b5e20 !important; color: #fff !important; }
+    tr.hide-on-print { display: none !important; }
   }
 </style>
 </head>
@@ -98,20 +123,27 @@
       <h1 data-i18n="appTitle">VILLAGE DATA ENTRY ANM</h1>
       <small id="roleBadge"></small>
     </div>
-    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
       <button class="btn btn-outline" onclick="toggleLang()" id="langBtn2">తెలుగు</button>
       <button class="btn btn-outline admin-only" onclick="openModal('adminModal')" data-i18n="manageUsers">Villages & Users</button>
-      <button class="btn btn-outline" onclick="window.print()" data-i18n="exportPdf">Print / Save PDF</button>
+      <button class="btn btn-outline" onclick="exportToExcel()" id="excelBtn">📊 Export Excel (.csv)</button>
+      <button class="btn btn-outline" onclick="printSelectedRecords()" id="printBtn">🖨️ Print / Save PDF (All)</button>
       <button class="btn btn-danger" onclick="logout()">Logout</button>
     </div>
   </header>
 
   <div class="container">
-    <div class="stats">
+    <!-- PRINT REPORT TITLE -->
+    <div class="print-header">
+      <h2 style="margin:0; color:#1b5e20;">VILLAGE DATA ENTRY ANM - OFFICIAL REGISTER</h2>
+      <small id="printMeta"></small>
+    </div>
+
+    <div class="stats no-print">
       <div class="stat-box"><h2 id="statTotal">0</h2><p data-i18n="totalPersons">Total Persons</p></div>
       <div class="stat-box"><h2 id="statMale">0</h2><p data-i18n="male">Male</p></div>
       <div class="stat-box"><h2 id="statFemale">0</h2><p data-i18n="female">Female</p></div>
-      <div class="stat-box"><h2 id="statVillages">0</h2><p data-i18n="villages">Villages</p></div>
+      <div class="stat-box"><h2 id="statSelected">0</h2><p data-i18n="selectedPrint">Selected Rows</p></div>
     </div>
 
     <div class="toolbar no-print">
@@ -124,6 +156,7 @@
       </select>
       <input type="number" id="minAge" oninput="clearChips(); renderTable()" placeholder="From Age" style="max-width:100px;" />
       <input type="number" id="maxAge" oninput="clearChips(); renderTable()" placeholder="To Age" style="max-width:100px;" />
+      <button class="btn btn-outline" onclick="clearSelection()">Clear Selection</button>
       <button class="btn admin-only" onclick="openPersonModal()" data-i18n="addRecord">+ Add Person</button>
     </div>
 
@@ -133,7 +166,10 @@
       <table>
         <thead>
           <tr>
-            <th>S.No</th>
+            <th class="no-print" style="width:40px; text-align:center;">
+              <input type="checkbox" id="selectAllBox" onchange="toggleSelectAll(this)" title="Select All" />
+            </th>
+            <th style="width:45px;">S.No</th>
             <th data-i18n="village">Village</th>
             <th data-i18n="familyNo">Family No</th>
             <th data-i18n="name">Person Name</th>
@@ -204,6 +240,8 @@
 let isTelugu = false;
 let currentUser = null;
 let activeAgeChip = { label: 'All Ages', min: 0, max: 150 };
+let selectedIds = new Set();
+let currentFilteredRecords = [];
 
 const agePresets = [
   { label: 'All Ages', min: 0, max: 150 },
@@ -219,23 +257,22 @@ const agePresets = [
 const i18n = {
   en: {
     appTitle: "VILLAGE DATA ENTRY ANM", userId: "User ID", password: "Password", login: "Login",
-    totalPersons: "Total Persons", male: "Male", female: "Female", villages: "Villages",
-    addRecord: "+ Add Person", exportPdf: "Print / Save PDF", village: "Village",
+    totalPersons: "Total Persons", male: "Male", female: "Female", selectedPrint: "Selected Rows",
+    addRecord: "+ Add Person", village: "Village",
     familyNo: "Family No", name: "Person Name", dob: "DOB", age: "Age",
     gender: "Gender", mobile: "Mobile", aadhaar: "Aadhaar Number", actions: "Actions",
     manageUsers: "Villages & Users"
   },
   te: {
     appTitle: "గ్రామ డేటా ఎంట్రీ ANM", userId: "యూజర్ ఐడి", password: "పాస్‌వర్డ్", login: "లాగిన్",
-    totalPersons: "మొత్తం జనాభా", male: "పురుషులు", female: "స్త్రీలు", villages: "గ్రామాలు",
-    addRecord: "+ వ్యక్తిని చేర్చు", exportPdf: "PDF ప్రింట్", village: "గ్రామం",
+    totalPersons: "మొత్తం జనాభా", male: "పురుషులు", female: "స్త్రీలు", selectedPrint: "ఎంచుకున్నవి",
+    addRecord: "+ వ్యక్తిని చేర్చు", village: "గ్రామం",
     familyNo: "కుటుంబం నం", name: "వ్యక్తి పేరు", dob: "పుట్టిన తేదీ", age: "వయస్సు",
     gender: "లింగం", mobile: "మొబైల్", aadhaar: "ఆధార్ నంబర్", actions: "చర్యలు",
     manageUsers: "గ్రామాలు & యూజర్లు"
   }
 };
 
-// Initialize default storage data
 let db = JSON.parse(localStorage.getItem('anm_web_db')) || {
   villages: [
     { id: 'V1', nameEn: 'Rampur', nameTe: 'రాంపూర్' },
@@ -312,6 +349,7 @@ function handleLogin() {
 
 function logout() {
   currentUser = null;
+  selectedIds.clear();
   document.getElementById('appScreen').classList.add('hidden');
   document.getElementById('loginScreen').classList.remove('hidden');
 }
@@ -346,6 +384,113 @@ function clearChips() {
   document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
 }
 
+function toggleRowSelect(id, checkbox) {
+  if (checkbox.checked) selectedIds.add(id);
+  else selectedIds.delete(id);
+  renderTable();
+}
+
+function toggleSelectAll(masterBox) {
+  if (masterBox.checked) {
+    currentFilteredRecords.forEach(r => selectedIds.add(r.id));
+  } else {
+    currentFilteredRecords.forEach(r => selectedIds.delete(r.id));
+  }
+  renderTable();
+}
+
+function clearSelection() {
+  selectedIds.clear();
+  renderTable();
+}
+
+function updateSelectionUI() {
+  const count = selectedIds.size;
+  document.getElementById('statSelected').innerText = count;
+  const printBtn = document.getElementById('printBtn');
+  const excelBtn = document.getElementById('excelBtn');
+  if (count > 0) {
+    printBtn.innerText = isTelugu ? `🖨️ ఎంచుకున్నవి ప్రింట్ (${count})` : `🖨️ Print Selected (${count})`;
+    excelBtn.innerText = isTelugu ? `📊 ఎక్సెల్ డౌన్‌లోడ్ (${count})` : `📊 Export Excel (${count})`;
+  } else {
+    printBtn.innerText = isTelugu ? `🖨️ అన్నీ ప్రింట్ / PDF` : `🖨️ Print / Save PDF (All)`;
+    excelBtn.innerText = isTelugu ? `📊 ఎక్సెల్ డౌన్‌లోడ్ (అన్నీ)` : `📊 Export Excel (.csv)`;
+  }
+  const allBox = document.getElementById('selectAllBox');
+  allBox.checked = currentFilteredRecords.length > 0 && currentFilteredRecords.every(r => selectedIds.has(r.id));
+}
+
+function exportToExcel() {
+  const hasSelection = selectedIds.size > 0;
+  const targetRecords = hasSelection
+    ? currentFilteredRecords.filter(r => selectedIds.has(r.id))
+    : currentFilteredRecords;
+
+  if (targetRecords.length === 0) {
+    alert(isTelugu ? 'డౌన్‌లోడ్ చేయడానికి డేటా లేదు.' : 'No records available to export.');
+    return;
+  }
+
+  const headers = ['S.No', 'Village', 'Family No', 'Person Name', 'DOB', 'Age (Y-M-D)', 'Gender', 'Mobile', 'Aadhaar Number'];
+  const csvRows = [headers.join(',')];
+
+  targetRecords.forEach((r, idx) => {
+    const vil = db.villages.find(v => v.id === r.villageId);
+    const vilName = vil ? (isTelugu ? vil.nameTe : vil.nameEn) : r.villageId;
+    const ageText = calcExactAge(r.dob).text;
+    const aadhaarFormatted = formatAadhaar(r.aadhaar);
+
+    const row = [
+      idx + 1,
+      `"${vilName.replace(/"/g, '""')}"`,
+      `"${r.family}"`,
+      `"${r.name.replace(/"/g, '""')}"`,
+      `"${r.dob}"`,
+      `"${ageText}"`,
+      `"${r.gender}"`,
+      `"${r.mobile}"`,
+      `"${aadhaarFormatted}"`
+    ];
+    csvRows.push(row.join(','));
+  });
+
+  // Add UTF-8 BOM (\uFEFF) so Telugu characters display properly in Microsoft Excel
+  const csvContent = '\uFEFF' + csvRows.join('\n');
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  const today = new Date().toISOString().slice(0, 10);
+
+  link.href = url;
+  link.download = `Village_Data_ANM_${today}.csv`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
+function printSelectedRecords() {
+  const hasSelection = selectedIds.size > 0;
+  const rows = document.querySelectorAll('#recordsBody tr');
+  let printSerial = 1;
+
+  rows.forEach(row => {
+    const recId = row.getAttribute('data-id');
+    const shouldPrint = !hasSelection || selectedIds.has(recId);
+    if (shouldPrint) {
+      row.classList.remove('hide-on-print');
+      row.querySelector('.sno-cell').innerText = printSerial++;
+    } else {
+      row.classList.add('hide-on-print');
+    }
+  });
+
+  const today = new Date().toLocaleDateString('en-IN');
+  document.getElementById('printMeta').innerText = `Date: ${today}  |  Total Printed Records: ${printSerial - 1}`;
+  window.print();
+  renderTable();
+}
+
 function renderTable() {
   const allowedIds = currentUser.role === 'ADMIN' ? db.villages.map(v => v.id) : currentUser.villages;
   const vFilter = document.getElementById('villageFilter').value;
@@ -354,7 +499,7 @@ function renderTable() {
   const minA = parseInt(document.getElementById('minAge').value);
   const maxA = parseInt(document.getElementById('maxAge').value);
 
-  const filtered = db.records.filter(r => {
+  currentFilteredRecords = db.records.filter(r => {
     if (!allowedIds.includes(r.villageId)) return false;
     if (vFilter !== 'ALL' && r.villageId !== vFilter) return false;
     if (gFilter !== 'ALL' && r.gender !== gFilter) return false;
@@ -370,21 +515,24 @@ function renderTable() {
     return true;
   });
 
-  document.getElementById('statTotal').innerText = filtered.length;
-  document.getElementById('statMale').innerText = filtered.filter(x => x.gender === 'Male').length;
-  document.getElementById('statFemale').innerText = filtered.filter(x => x.gender === 'Female').length;
-  document.getElementById('statVillages').innerText = allowedIds.length;
+  document.getElementById('statTotal').innerText = currentFilteredRecords.length;
+  document.getElementById('statMale').innerText = currentFilteredRecords.filter(x => x.gender === 'Male').length;
+  document.getElementById('statFemale').innerText = currentFilteredRecords.filter(x => x.gender === 'Female').length;
 
   const tbody = document.getElementById('recordsBody');
-  tbody.innerHTML = filtered.map((r, i) => {
+  tbody.innerHTML = currentFilteredRecords.map((r, i) => {
+    const isChecked = selectedIds.has(r.id);
     const vil = db.villages.find(v => v.id === r.villageId);
     const vilName = vil ? (isTelugu ? vil.nameTe : vil.nameEn) : r.villageId;
     const ageText = calcExactAge(r.dob).text;
     const adminActions = currentUser.role === 'ADMIN'
       ? `<td class="no-print"><button class="btn btn-outline" onclick="openPersonModal('${r.id}')">Edit</button> <button class="btn btn-danger" onclick="deletePerson('${r.id}')">Del</button></td>`
       : '';
-    return `<tr>
-      <td>${i + 1}</td>
+    return `<tr data-id="${r.id}" class="${isChecked ? 'selected-row' : ''}">
+      <td class="no-print" style="text-align:center;">
+        <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleRowSelect('${r.id}', this)" />
+      </td>
+      <td class="sno-cell">${i + 1}</td>
       <td>${vilName}</td>
       <td><b>${r.family}</b></td>
       <td><b>${r.name}</b></td>
@@ -396,6 +544,8 @@ function renderTable() {
       ${adminActions}
     </tr>`;
   }).join('');
+
+  updateSelectionUI();
 }
 
 function openPersonModal(id = null) {
@@ -460,6 +610,7 @@ function savePerson() {
 function deletePerson(id) {
   if (confirm('Delete this record?')) {
     db.records = db.records.filter(x => x.id !== id);
+    selectedIds.delete(id);
     saveDb();
     renderTable();
   }
