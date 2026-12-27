@@ -10,7 +10,7 @@
     --primary-light: #2e7d32;
     --bg-light: #e8f5e9;
     --white: #ffffff;
-    --border: #a5d6a7;
+    --border: #999999;
     --text: #1c2820;
   }
   * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
@@ -22,8 +22,8 @@
   }
   header h1 { margin: 0; font-size: 1.2rem; }
   .btn {
-    background: var(--primary); color: var(--white); border: none; padding: 8px 14px;
-    border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.9rem;
+    background: var(--primary); color: var(--white); border: none; padding: 8px 13px;
+    border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.88rem;
   }
   .btn:hover { background: var(--primary-light); }
   .btn-outline { background: var(--white); color: var(--primary); border: 1px solid var(--primary); }
@@ -36,35 +36,45 @@
     width: 100%; padding: 9px; margin: 6px 0 12px; border: 1px solid #bbb; border-radius: 6px;
   }
   input[type="checkbox"] {
-    width: 17px; height: 17px; accent-color: var(--primary); cursor: pointer;
+    width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; vertical-align: middle;
   }
-  .container { max-width: 1320px; margin: 16px auto; padding: 0 14px; }
+  .container { max-width: 1360px; margin: 16px auto; padding: 0 14px; }
   .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
   .stat-box {
-    background: var(--white); border-left: 5px solid var(--primary); padding: 14px;
+    background: var(--white); border-left: 5px solid var(--primary); padding: 12px 14px;
     border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.06);
   }
   .stat-box h2 { margin: 0; color: var(--primary); font-size: 1.5rem; }
   .stat-box p { margin: 4px 0 0; font-size: 0.85rem; color: #555; }
   .toolbar {
-    background: var(--white); padding: 14px; border-radius: 8px; margin-bottom: 14px;
-    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    background: var(--white); padding: 12px; border-radius: 8px; margin-bottom: 12px;
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
   }
-  .toolbar input, .toolbar select { width: auto; margin: 0; flex: 1; min-width: 140px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .toolbar input, .toolbar select { width: auto; margin: 0; flex: 1; min-width: 130px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
   .chip {
     padding: 6px 12px; border-radius: 20px; border: 1px solid var(--primary);
     background: var(--white); color: var(--primary); cursor: pointer; font-size: 0.82rem; font-weight: 600;
   }
   .chip.active { background: var(--primary); color: var(--white); }
 
-  /* EXCEL STYLE TABLE */
-  .table-wrap { overflow-x: auto; background: var(--white); border-radius: 6px; border: 1.5px solid #2e7d32; }
-  table { width: 100%; border-collapse: collapse; min-width: 1000px; }
-  th, td { border: 1px solid #999; padding: 8px 10px; font-size: 0.86rem; text-align: left; }
-  th { background: var(--primary); color: var(--white); font-weight: 600; }
+  /* EXCEL STYLE GRID COLUMNS */
+  .table-wrap { overflow-x: auto; background: var(--white); border: 2px solid var(--primary); }
+  table { width: 100%; border-collapse: collapse; min-width: 1050px; }
+  th, td {
+    border: 1px solid #888;
+    padding: 8px 10px;
+    font-size: 0.86rem;
+    text-align: left;
+  }
+  th {
+    background: var(--primary);
+    color: var(--white);
+    font-weight: 600;
+    border-color: #124116;
+  }
   tr:nth-child(even) { background: #f4fbf5; }
-  tr.selected-row { background: #dcf5e0 !important; }
+  tr.selected-row { background: #c8e6c9 !important; }
 
   .print-header { display: none; }
   .modal {
@@ -76,21 +86,21 @@
     max-height: 90vh; overflow-y: auto;
   }
 
-  /* EXCEL LANDSCAPE PRINT STYLES */
-  @page { size: A4 landscape; margin: 10mm; }
+  /* EXCEL LANDSCAPE PRINT LAYOUT */
+  @page { size: A4 landscape; margin: 8mm; }
   @media print {
     .no-print { display: none !important; }
     body { background: white; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .container { max-width: 100%; margin: 0; padding: 0; }
     .print-header {
-      display: block; text-align: center; margin-bottom: 10px;
-      border-bottom: 2px solid #1b5e20; padding-bottom: 6px;
+      display: block; text-align: center; margin-bottom: 8px;
+      border-bottom: 2px solid #1b5e20; padding-bottom: 5px;
     }
-    .table-wrap { overflow: visible; border: none; }
+    .table-wrap { overflow: visible; border: 1.5px solid #000; }
     table { width: 100%; min-width: 100%; border-collapse: collapse; }
     th, td {
       border: 1px solid #000 !important;
-      padding: 6px 7px !important;
+      padding: 5px 6px !important;
       font-size: 11px !important;
       color: #000 !important;
     }
@@ -126,6 +136,8 @@
     <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
       <button class="btn btn-outline" onclick="toggleLang()" id="langBtn2">తెలుగు</button>
       <button class="btn btn-outline admin-only" onclick="openModal('adminModal')" data-i18n="manageUsers">Villages & Users</button>
+      <button class="btn btn-outline admin-only" onclick="document.getElementById('csvFileInput').click()">📥 Import Excel (.csv)</button>
+      <input type="file" id="csvFileInput" accept=".csv" class="hidden" onchange="importFromExcel(event)" />
       <button class="btn btn-outline" onclick="exportToExcel()" id="excelBtn">📊 Export Excel (.csv)</button>
       <button class="btn btn-outline" onclick="printSelectedRecords()" id="printBtn">🖨️ Print / Save PDF (All)</button>
       <button class="btn btn-danger" onclick="logout()">Logout</button>
@@ -133,9 +145,9 @@
   </header>
 
   <div class="container">
-    <!-- PRINT REPORT TITLE -->
+    <!-- PRINT REPORT HEADER -->
     <div class="print-header">
-      <h2 style="margin:0; color:#1b5e20;">VILLAGE DATA ENTRY ANM - OFFICIAL REGISTER</h2>
+      <h2 style="margin:0; color:#1b5e20;">VILLAGE DATA ENTRY ANM - OFFICIAL EXCEL REGISTER</h2>
       <small id="printMeta"></small>
     </div>
 
@@ -143,7 +155,7 @@
       <div class="stat-box"><h2 id="statTotal">0</h2><p data-i18n="totalPersons">Total Persons</p></div>
       <div class="stat-box"><h2 id="statMale">0</h2><p data-i18n="male">Male</p></div>
       <div class="stat-box"><h2 id="statFemale">0</h2><p data-i18n="female">Female</p></div>
-      <div class="stat-box"><h2 id="statSelected">0</h2><p data-i18n="selectedPrint">Selected Rows</p></div>
+      <div class="stat-box"><h2 id="statSelected">0</h2><p data-i18n="selectedPrint">Selected Candidates</p></div>
     </div>
 
     <div class="toolbar no-print">
@@ -154,8 +166,8 @@
         <option value="Male">Male</option>
         <option value="Female">Female</option>
       </select>
-      <input type="number" id="minAge" oninput="clearChips(); renderTable()" placeholder="From Age" style="max-width:100px;" />
-      <input type="number" id="maxAge" oninput="clearChips(); renderTable()" placeholder="To Age" style="max-width:100px;" />
+      <input type="number" id="minAge" oninput="clearChips(); renderTable()" placeholder="From Age" style="max-width:95px;" />
+      <input type="number" id="maxAge" oninput="clearChips(); renderTable()" placeholder="To Age" style="max-width:95px;" />
       <button class="btn btn-outline" onclick="clearSelection()">Clear Selection</button>
       <button class="btn admin-only" onclick="openPersonModal()" data-i18n="addRecord">+ Add Person</button>
     </div>
@@ -166,10 +178,10 @@
       <table>
         <thead>
           <tr>
-            <th class="no-print" style="width:40px; text-align:center;">
-              <input type="checkbox" id="selectAllBox" onchange="toggleSelectAll(this)" title="Select All" />
+            <th class="no-print" style="width:45px; text-align:center;">
+              <input type="checkbox" id="selectAllBox" onchange="toggleSelectAll(this)" title="Select All Candidates" />
             </th>
-            <th style="width:45px;">S.No</th>
+            <th style="width:50px;">S.No</th>
             <th data-i18n="village">Village</th>
             <th data-i18n="familyNo">Family No</th>
             <th data-i18n="name">Person Name</th>
@@ -257,7 +269,7 @@ const agePresets = [
 const i18n = {
   en: {
     appTitle: "VILLAGE DATA ENTRY ANM", userId: "User ID", password: "Password", login: "Login",
-    totalPersons: "Total Persons", male: "Male", female: "Female", selectedPrint: "Selected Rows",
+    totalPersons: "Total Persons", male: "Male", female: "Female", selectedPrint: "Selected Candidates",
     addRecord: "+ Add Person", village: "Village",
     familyNo: "Family No", name: "Person Name", dob: "DOB", age: "Age",
     gender: "Gender", mobile: "Mobile", aadhaar: "Aadhaar Number", actions: "Actions",
@@ -265,7 +277,7 @@ const i18n = {
   },
   te: {
     appTitle: "గ్రామ డేటా ఎంట్రీ ANM", userId: "యూజర్ ఐడి", password: "పాస్‌వర్డ్", login: "లాగిన్",
-    totalPersons: "మొత్తం జనాభా", male: "పురుషులు", female: "స్త్రీలు", selectedPrint: "ఎంచుకున్నవి",
+    totalPersons: "మొత్తం జనాభా", male: "పురుషులు", female: "స్త్రీలు", selectedPrint: "ఎంచుకున్న అభ్యర్థులు",
     addRecord: "+ వ్యక్తిని చేర్చు", village: "గ్రామం",
     familyNo: "కుటుంబం నం", name: "వ్యక్తి పేరు", dob: "పుట్టిన తేదీ", age: "వయస్సు",
     gender: "లింగం", mobile: "మొబైల్", aadhaar: "ఆధార్ నంబర్", actions: "చర్యలు",
@@ -420,6 +432,46 @@ function updateSelectionUI() {
   allBox.checked = currentFilteredRecords.length > 0 && currentFilteredRecords.every(r => selectedIds.has(r.id));
 }
 
+function importFromExcel(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const lines = e.target.result.split(/\r?\n/).filter(l => l.trim() !== '');
+    let importedCount = 0;
+    for (let i = 1; i < lines.length; i++) {
+      const cols = lines[i].split(',').map(c => c.replace(/^"|"$/g, '').trim());
+      if (cols.length < 9) continue;
+      const vilName = cols[1];
+      let vilObj = db.villages.find(v => v.nameEn.toLowerCase() === vilName.toLowerCase() || v.nameTe === vilName);
+      if (!vilObj) {
+        vilObj = { id: 'V' + (db.villages.length + 1) + '_' + i, nameEn: vilName, nameTe: vilName };
+        db.villages.push(vilObj);
+      }
+      const aadhaarClean = cols[8].replace(/\D/g, '');
+      const mobileClean = cols[7].replace(/\D/g, '');
+      if (aadhaarClean.length === 12) {
+        db.records.push({
+          id: 'R' + Date.now() + '_' + i,
+          villageId: vilObj.id,
+          family: cols[2].toUpperCase(),
+          name: cols[3],
+          dob: cols[4],
+          gender: cols[6],
+          mobile: mobileClean,
+          aadhaar: aadhaarClean
+        });
+        importedCount++;
+      }
+    }
+    saveDb();
+    initDashboard();
+    alert(`Successfully imported ${importedCount} records from Excel CSV.`);
+    event.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
 function exportToExcel() {
   const hasSelection = selectedIds.size > 0;
   const targetRecords = hasSelection
@@ -454,7 +506,6 @@ function exportToExcel() {
     csvRows.push(row.join(','));
   });
 
-  // Add UTF-8 BOM (\uFEFF) so Telugu characters display properly in Microsoft Excel
   const csvContent = '\uFEFF' + csvRows.join('\n');
   const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
