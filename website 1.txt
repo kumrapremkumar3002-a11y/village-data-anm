@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VILLAGE DATA ENTRY ANM</title>
+<style>
+  :root {
+    --primary: #1b5e20;
+    --primary-light: #2e7d32;
+    --bg-light: #e8f5e9;
+    --white: #ffffff;
+    --border: #c8e6c9;
+    --text: #1c2820;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body { margin: 0; background: var(--bg-light); color: var(--text); }
+  .hidden { display: none !important; }
+  header {
+    background: var(--primary); color: var(--white); padding: 14px 20px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+  }
+  header h1 { margin: 0; font-size: 1.2rem; }
+  .btn {
+    background: var(--primary); color: var(--white); border: none; padding: 8px 14px;
+    border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.9rem;
+  }
+  .btn:hover { background: var(--primary-light); }
+  .btn-outline { background: var(--white); color: var(--primary); border: 1px solid var(--primary); }
+  .btn-danger { background: #c62828; }
+  .card {
+    background: var(--white); border-radius: 10px; padding: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08); max-width: 400px; margin: 60px auto;
+  }
+  input, select {
+    width: 100%; padding: 9px; margin: 6px 0 12px; border: 1px solid #bbb; border-radius: 6px;
+  }
+  .container { max-width: 1280px; margin: 16px auto; padding: 0 14px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .stat-box {
+    background: var(--white); border-left: 5px solid var(--primary); padding: 14px;
+    border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  .stat-box h2 { margin: 0; color: var(--primary); font-size: 1.5rem; }
+  .stat-box p { margin: 4px 0 0; font-size: 0.85rem; color: #555; }
+  .toolbar {
+    background: var(--white); padding: 14px; border-radius: 8px; margin-bottom: 14px;
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+  }
+  .toolbar input, .toolbar select { width: auto; margin: 0; flex: 1; min-width: 140px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .chip {
+    padding: 6px 12px; border-radius: 20px; border: 1px solid var(--primary);
+    background: var(--white); color: var(--primary); cursor: pointer; font-size: 0.82rem; font-weight: 600;
+  }
+  .chip.active { background: var(--primary); color: var(--white); }
+  .table-wrap { overflow-x: auto; background: var(--white); border-radius: 8px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; min-width: 950px; }
+  th { background: var(--primary); color: var(--white); text-align: left; padding: 10px; font-size: 0.85rem; }
+  td { padding: 9px 10px; border-bottom: 1px solid #eee; font-size: 0.86rem; }
+  tr:nth-child(even) { background: #f6fbf7; }
+  .modal {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+    display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 100;
+  }
+  .modal-content {
+    background: var(--white); padding: 20px; border-radius: 10px; width: 100%; max-width: 480px;
+    max-height: 90vh; overflow-y: auto;
+  }
+  @media print {
+    .no-print { display: none !important; }
+    body { background: white; }
+    .table-wrap { border: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen" class="card">
+  <div style="display:flex; justify-content:space-between; align-items:center;">
+    <h2 style="color:var(--primary); margin:0;" data-i18n="appTitle">VILLAGE DATA ENTRY ANM</h2>
+    <button class="btn btn-outline" onclick="toggleLang()" id="langBtn1">తెలుగు</button>
+  </div>
+  <p style="font-size:0.85rem; color:#555;">Admin: <b>admin / admin123</b> | ANM: <b>ANM101 / pass123</b></p>
+  <label data-i18n="userId">User ID</label>
+  <input type="text" id="loginUser" placeholder="admin or ANM101" />
+  <label data-i18n="password">Password</label>
+  <input type="password" id="loginPass" placeholder="••••••" />
+  <p id="loginErr" style="color:red; font-size:0.85rem;"></p>
+  <button class="btn" style="width:100%;" onclick="handleLogin()" data-i18n="login">Login</button>
+</div>
+
+<!-- MAIN DASHBOARD -->
+<div id="appScreen" class="hidden">
+  <header class="no-print">
+    <div>
+      <h1 data-i18n="appTitle">VILLAGE DATA ENTRY ANM</h1>
+      <small id="roleBadge"></small>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn btn-outline" onclick="toggleLang()" id="langBtn2">తెలుగు</button>
+      <button class="btn btn-outline admin-only" onclick="openModal('adminModal')" data-i18n="manageUsers">Villages & Users</button>
+      <button class="btn btn-outline" onclick="window.print()" data-i18n="exportPdf">Print / Save PDF</button>
+      <button class="btn btn-danger" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="stats">
+      <div class="stat-box"><h2 id="statTotal">0</h2><p data-i18n="totalPersons">Total Persons</p></div>
+      <div class="stat-box"><h2 id="statMale">0</h2><p data-i18n="male">Male</p></div>
+      <div class="stat-box"><h2 id="statFemale">0</h2><p data-i18n="female">Female</p></div>
+      <div class="stat-box"><h2 id="statVillages">0</h2><p data-i18n="villages">Villages</p></div>
+    </div>
+
+    <div class="toolbar no-print">
+      <input type="text" id="searchInput" oninput="renderTable()" placeholder="Search Name or Family No (FAM-101)..." />
+      <select id="villageFilter" onchange="renderTable()"></select>
+      <select id="genderFilter" onchange="renderTable()">
+        <option value="ALL">All Genders</option>
+        <option value="Male">Male</option>
+        <option value="Female">Female</option>
+      </select>
+      <input type="number" id="minAge" oninput="clearChips(); renderTable()" placeholder="From Age" style="max-width:100px;" />
+      <input type="number" id="maxAge" oninput="clearChips(); renderTable()" placeholder="To Age" style="max-width:100px;" />
+      <button class="btn admin-only" onclick="openPersonModal()" data-i18n="addRecord">+ Add Person</button>
+    </div>
+
+    <div class="chips no-print" id="ageChips"></div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>S.No</th>
+            <th data-i18n="village">Village</th>
+            <th data-i18n="familyNo">Family No</th>
+            <th data-i18n="name">Person Name</th>
+            <th data-i18n="dob">DOB</th>
+            <th data-i18n="age">Age (Y-M-D)</th>
+            <th data-i18n="gender">Gender</th>
+            <th data-i18n="mobile">Mobile</th>
+            <th data-i18n="aadhaar">Aadhaar Number</th>
+            <th class="admin-only no-print" data-i18n="actions">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="recordsBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ADD / EDIT PERSON MODAL -->
+<div id="personModal" class="modal hidden">
+  <div class="modal-content">
+    <h3 style="color:var(--primary); margin-top:0;" id="personModalTitle">Add Person</h3>
+    <input type="hidden" id="editId" />
+    <label>Village</label>
+    <select id="pVillage"></select>
+    <label>Family Number (e.g., FAM-101)</label>
+    <input type="text" id="pFamily" placeholder="FAM-101" />
+    <label>Person Name</label>
+    <input type="text" id="pName" />
+    <label>Date of Birth</label>
+    <input type="date" id="pDob" onchange="previewAge()" />
+    <p id="agePreview" style="color:var(--primary); font-weight:bold; font-size:0.9rem;"></p>
+    <label>Gender</label>
+    <select id="pGender"><option value="Female">Female</option><option value="Male">Male</option></select>
+    <label>10-Digit Mobile</label>
+    <input type="text" id="pMobile" maxlength="10" />
+    <label>12-Digit Aadhaar</label>
+    <input type="text" id="pAadhaar" maxlength="12" />
+    <div style="display:flex; gap:8px; justify-content:flex-end;">
+      <button class="btn btn-outline" onclick="closeModal('personModal')">Cancel</button>
+      <button class="btn" onclick="savePerson()">Save Record</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN VILLAGES & USERS MODAL -->
+<div id="adminModal" class="modal hidden">
+  <div class="modal-content">
+    <h3 style="color:var(--primary); margin-top:0;">Manage Villages & ANM Users</h3>
+    <h4>Add Village</h4>
+    <div style="display:flex; gap:6px;">
+      <input type="text" id="newVilEn" placeholder="Village (English)" />
+      <input type="text" id="newVilTe" placeholder="గ్రామం (తెలుగు)" />
+      <button class="btn" onclick="addVillage()">Add</button>
+    </div>
+    <hr/>
+    <h4>Create ANM User</h4>
+    <input type="text" id="newAnmName" placeholder="ANM Staff Name" />
+    <div id="vilCheckboxes" style="margin-bottom:10px;"></div>
+    <button class="btn" onclick="createAnmUser()">Generate ANM ID & Password</button>
+    <div id="usersList" style="margin-top:12px; font-size:0.85rem;"></div>
+    <div style="text-align:right; margin-top:14px;">
+      <button class="btn btn-outline" onclick="closeModal('adminModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let isTelugu = false;
+let currentUser = null;
+let activeAgeChip = { label: 'All Ages', min: 0, max: 150 };
+
+const agePresets = [
+  { label: 'All Ages', min: 0, max: 150 },
+  { label: '0-5', min: 0, max: 5 },
+  { label: '6-14', min: 6, max: 14 },
+  { label: '15-18', min: 15, max: 18 },
+  { label: '19-30', min: 19, max: 30 },
+  { label: '31-45', min: 31, max: 45 },
+  { label: '46-60', min: 46, max: 60 },
+  { label: 'Above 60', min: 61, max: 150 }
+];
+
+const i18n = {
+  en: {
+    appTitle: "VILLAGE DATA ENTRY ANM", userId: "User ID", password: "Password", login: "Login",
+    totalPersons: "Total Persons", male: "Male", female: "Female", villages: "Villages",
+    addRecord: "+ Add Person", exportPdf: "Print / Save PDF", village: "Village",
+    familyNo: "Family No", name: "Person Name", dob: "DOB", age: "Age",
+    gender: "Gender", mobile: "Mobile", aadhaar: "Aadhaar Number", actions: "Actions",
+    manageUsers: "Villages & Users"
+  },
+  te: {
+    appTitle: "గ్రామ డేటా ఎంట్రీ ANM", userId: "యూజర్ ఐడి", password: "పాస్‌వర్డ్", login: "లాగిన్",
+    totalPersons: "మొత్తం జనాభా", male: "పురుషులు", female: "స్త్రీలు", villages: "గ్రామాలు",
+    addRecord: "+ వ్యక్తిని చేర్చు", exportPdf: "PDF ప్రింట్", village: "గ్రామం",
+    familyNo: "కుటుంబం నం", name: "వ్యక్తి పేరు", dob: "పుట్టిన తేదీ", age: "వయస్సు",
+    gender: "లింగం", mobile: "మొబైల్", aadhaar: "ఆధార్ నంబర్", actions: "చర్యలు",
+    manageUsers: "గ్రామాలు & యూజర్లు"
+  }
+};
+
+// Initialize default storage data
+let db = JSON.parse(localStorage.getItem('anm_web_db')) || {
+  villages: [
+    { id: 'V1', nameEn: 'Rampur', nameTe: 'రాంపూర్' },
+    { id: 'V2', nameEn: 'Lakshmipuram', nameTe: 'లక్ష్మీపురం' }
+  ],
+  users: [
+    { id: 'ANM101', pass: 'pass123', name: 'Sita Devi (ANM)', villages: ['V1'], active: true }
+  ],
+  records: [
+    { id: 'R1', villageId: 'V1', family: 'FAM-101', name: 'Ramesh Kumar', dob: '1988-05-14', gender: 'Male', mobile: '9876543210', aadhaar: '451289562314' },
+    { id: 'R2', villageId: 'V1', family: 'FAM-101', name: 'Kavitha Rani', dob: '1992-08-22', gender: 'Female', mobile: '9876543211', aadhaar: '784512369852' },
+    { id: 'R3', villageId: 'V2', family: 'FAM-201', name: 'Lakshmi Narayana', dob: '1958-02-10', gender: 'Male', mobile: '9123456780', aadhaar: '321456987412' }
+  ]
+};
+
+function saveDb() { localStorage.setItem('anm_web_db', JSON.stringify(db)); }
+
+function formatAadhaar(num) {
+  const clean = (num || '').replace(/\D/g, '');
+  return clean.length === 12 ? `${clean.slice(0,4)}-${clean.slice(4,8)}-${clean.slice(8,12)}` : clean;
+}
+
+function calcExactAge(dobStr) {
+  const dob = new Date(dobStr);
+  const now = new Date();
+  if (isNaN(dob) || dob > now) return { years: 0, text: '0Y 0M 0D' };
+  let years = now.getFullYear() - dob.getFullYear();
+  let months = now.getMonth() - dob.getMonth();
+  let days = now.getDate() - dob.getDate();
+  if (days < 0) {
+    months--;
+    days += new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+  }
+  if (months < 0) { years--; months += 12; }
+  return {
+    years,
+    text: isTelugu ? `${years}సం ${months}నె ${days}రో` : `${years}Y ${months}M ${days}D`
+  };
+}
+
+function toggleLang() {
+  isTelugu = !isTelugu;
+  document.getElementById('langBtn1').innerText = isTelugu ? 'English' : 'తెలుగు';
+  document.getElementById('langBtn2').innerText = isTelugu ? 'English' : 'తెలుగు';
+  const dict = isTelugu ? i18n.te : i18n.en;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (dict[key]) el.innerText = dict[key];
+  });
+  if (currentUser) renderTable();
+}
+
+function handleLogin() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value.trim();
+  if (u === 'admin' && p === 'admin123') {
+    currentUser = { role: 'ADMIN', id: 'admin', villages: db.villages.map(v => v.id) };
+  } else {
+    const found = db.users.find(x => x.id === u && x.pass === p && x.active);
+    if (found) currentUser = { role: 'ANM', id: found.id, villages: found.villages };
+  }
+  if (!currentUser) {
+    document.getElementById('loginErr').innerText = 'Invalid ID/Password or Account Deactivated';
+    return;
+  }
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('appScreen').classList.remove('hidden');
+  document.getElementById('roleBadge').innerText = currentUser.role === 'ADMIN' ? 'Role: ADMIN (Full Control)' : `Role: ${currentUser.id} (Read-Only)`;
+  document.querySelectorAll('.admin-only').forEach(el => {
+    el.style.display = currentUser.role === 'ADMIN' ? '' : 'none';
+  });
+  initDashboard();
+}
+
+function logout() {
+  currentUser = null;
+  document.getElementById('appScreen').classList.add('hidden');
+  document.getElementById('loginScreen').classList.remove('hidden');
+}
+
+function initDashboard() {
+  const allowedVillages = currentUser.role === 'ADMIN'
+    ? db.villages
+    : db.villages.filter(v => currentUser.villages.includes(v.id));
+
+  const vf = document.getElementById('villageFilter');
+  vf.innerHTML = `<option value="ALL">All Assigned Villages</option>` +
+    allowedVillages.map(v => `<option value="${v.id}">${v.nameEn} (${v.nameTe})</option>`).join('');
+
+  const chipsDiv = document.getElementById('ageChips');
+  chipsDiv.innerHTML = agePresets.map((c, idx) =>
+    `<button class="chip ${idx===0?'active':''}" onclick="selectChip(${idx}, this)">${c.label}</button>`
+  ).join('');
+
+  renderTable();
+}
+
+function selectChip(idx, btn) {
+  document.getElementById('minAge').value = '';
+  document.getElementById('maxAge').value = '';
+  activeAgeChip = agePresets[idx];
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  renderTable();
+}
+
+function clearChips() {
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+}
+
+function renderTable() {
+  const allowedIds = currentUser.role === 'ADMIN' ? db.villages.map(v => v.id) : currentUser.villages;
+  const vFilter = document.getElementById('villageFilter').value;
+  const gFilter = document.getElementById('genderFilter').value;
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const minA = parseInt(document.getElementById('minAge').value);
+  const maxA = parseInt(document.getElementById('maxAge').value);
+
+  const filtered = db.records.filter(r => {
+    if (!allowedIds.includes(r.villageId)) return false;
+    if (vFilter !== 'ALL' && r.villageId !== vFilter) return false;
+    if (gFilter !== 'ALL' && r.gender !== gFilter) return false;
+    if (q && !r.name.toLowerCase().includes(q) && !r.family.toLowerCase().includes(q)) return false;
+    const ageObj = calcExactAge(r.dob);
+    if (!isNaN(minA) || !isNaN(maxA)) {
+      const low = isNaN(minA) ? 0 : minA;
+      const high = isNaN(maxA) ? 150 : maxA;
+      if (ageObj.years < low || ageObj.years > high) return false;
+    } else {
+      if (ageObj.years < activeAgeChip.min || ageObj.years > activeAgeChip.max) return false;
+    }
+    return true;
+  });
+
+  document.getElementById('statTotal').innerText = filtered.length;
+  document.getElementById('statMale').innerText = filtered.filter(x => x.gender === 'Male').length;
+  document.getElementById('statFemale').innerText = filtered.filter(x => x.gender === 'Female').length;
+  document.getElementById('statVillages').innerText = allowedIds.length;
+
+  const tbody = document.getElementById('recordsBody');
+  tbody.innerHTML = filtered.map((r, i) => {
+    const vil = db.villages.find(v => v.id === r.villageId);
+    const vilName = vil ? (isTelugu ? vil.nameTe : vil.nameEn) : r.villageId;
+    const ageText = calcExactAge(r.dob).text;
+    const adminActions = currentUser.role === 'ADMIN'
+      ? `<td class="no-print"><button class="btn btn-outline" onclick="openPersonModal('${r.id}')">Edit</button> <button class="btn btn-danger" onclick="deletePerson('${r.id}')">Del</button></td>`
+      : '';
+    return `<tr>
+      <td>${i + 1}</td>
+      <td>${vilName}</td>
+      <td><b>${r.family}</b></td>
+      <td><b>${r.name}</b></td>
+      <td>${r.dob}</td>
+      <td style="color:var(--primary); font-weight:bold;">${ageText}</td>
+      <td>${r.gender}</td>
+      <td>${r.mobile}</td>
+      <td><b>${formatAadhaar(r.aadhaar)}</b></td>
+      ${adminActions}
+    </tr>`;
+  }).join('');
+}
+
+function openPersonModal(id = null) {
+  document.getElementById('pVillage').innerHTML = db.villages.map(v => `<option value="${v.id}">${v.nameEn}</option>`).join('');
+  if (id) {
+    const r = db.records.find(x => x.id === id);
+    document.getElementById('personModalTitle').innerText = 'Edit Record';
+    document.getElementById('editId').value = r.id;
+    document.getElementById('pVillage').value = r.villageId;
+    document.getElementById('pFamily').value = r.family;
+    document.getElementById('pName').value = r.name;
+    document.getElementById('pDob').value = r.dob;
+    document.getElementById('pGender').value = r.gender;
+    document.getElementById('pMobile').value = r.mobile;
+    document.getElementById('pAadhaar').value = r.aadhaar;
+  } else {
+    document.getElementById('personModalTitle').innerText = 'Add Person';
+    document.getElementById('editId').value = '';
+    document.getElementById('pFamily').value = 'FAM-';
+    document.getElementById('pName').value = '';
+    document.getElementById('pDob').value = '1995-01-01';
+    document.getElementById('pMobile').value = '';
+    document.getElementById('pAadhaar').value = '';
+  }
+  previewAge();
+  document.getElementById('personModal').classList.remove('hidden');
+}
+
+function previewAge() {
+  const dob = document.getElementById('pDob').value;
+  document.getElementById('agePreview').innerText = 'Calculated Age: ' + calcExactAge(dob).text;
+}
+
+function savePerson() {
+  const id = document.getElementById('editId').value;
+  const aadhaar = document.getElementById('pAadhaar').value.replace(/\D/g, '');
+  const mobile = document.getElementById('pMobile').value.replace(/\D/g, '');
+  if (aadhaar.length !== 12 || mobile.length !== 10) {
+    alert('Please enter valid 10-digit Mobile and 12-digit Aadhaar.');
+    return;
+  }
+  const obj = {
+    id: id || 'R' + Date.now(),
+    villageId: document.getElementById('pVillage').value,
+    family: document.getElementById('pFamily').value.toUpperCase(),
+    name: document.getElementById('pName').value.trim(),
+    dob: document.getElementById('pDob').value,
+    gender: document.getElementById('pGender').value,
+    mobile, aadhaar
+  };
+  if (id) {
+    const idx = db.records.findIndex(x => x.id === id);
+    db.records[idx] = obj;
+  } else {
+    db.records.push(obj);
+  }
+  saveDb();
+  closeModal('personModal');
+  renderTable();
+}
+
+function deletePerson(id) {
+  if (confirm('Delete this record?')) {
+    db.records = db.records.filter(x => x.id !== id);
+    saveDb();
+    renderTable();
+  }
+}
+
+function openModal(id) {
+  if (id === 'adminModal') renderAdminPanel();
+  document.getElementById(id).classList.remove('hidden');
+}
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+function renderAdminPanel() {
+  document.getElementById('vilCheckboxes').innerHTML = db.villages.map(v =>
+    `<label style="display:inline-block; margin-right:10px;"><input type="checkbox" class="assign-vil" value="${v.id}" style="width:auto;" /> ${v.nameEn}</label>`
+  ).join('');
+  document.getElementById('usersList').innerHTML = '<b>Existing ANM Users:</b><br/>' + db.users.map(u =>
+    `<div style="padding:4px 0; border-bottom:1px solid #eee;">${u.id} (${u.name}) | Pass: <b>${u.pass}</b> | Villages: ${u.villages.join(', ')}</div>`
+  ).join('');
+}
+
+function addVillage() {
+  const en = document.getElementById('newVilEn').value.trim();
+  const te = document.getElementById('newVilTe').value.trim() || en;
+  if (!en) return;
+  db.villages.push({ id: 'V' + (db.villages.length + 1), nameEn: en, nameTe: te });
+  saveDb();
+  document.getElementById('newVilEn').value = '';
+  document.getElementById('newVilTe').value = '';
+  renderAdminPanel();
+  initDashboard();
+}
+
+function createAnmUser() {
+  const name = document.getElementById('newAnmName').value.trim();
+  const selected = Array.from(document.querySelectorAll('.assign-vil:checked')).map(c => c.value);
+  if (!name || selected.length === 0) { alert('Enter name and select at least one village.'); return; }
+  const id = 'ANM' + Math.floor(100 + Math.random() * 900);
+  const pass = 'pass' + Math.floor(1000 + Math.random() * 9000);
+  db.users.push({ id, pass, name, villages: selected, active: true });
+  saveDb();
+  document.getElementById('newAnmName').value = '';
+  renderAdminPanel();
+}
+</script>
+</body>
+</html>
