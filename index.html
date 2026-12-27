@@ -10,7 +10,6 @@
     --primary-light: #2e7d32;
     --bg-light: #e8f5e9;
     --white: #ffffff;
-    --border: #999999;
     --text: #1c2820;
   }
   * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
@@ -29,10 +28,10 @@
   .btn-outline { background: var(--white); color: var(--primary); border: 1px solid var(--primary); }
   .btn-danger { background: #c62828; }
   .card {
-    background: var(--white); border-radius: 10px; padding: 20px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.08); max-width: 400px; margin: 60px auto;
+    background: var(--white); border-radius: 10px; padding: 24px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08); max-width: 400px; margin: 70px auto;
   }
-  input[type="text"], input[type="password"], input[type="number"], input[type="date"], select {
+  input[type="text"], input[type="password"], input[type="number"], input[type="date"], select, textarea {
     width: 100%; padding: 9px; margin: 6px 0 12px; border: 1px solid #bbb; border-radius: 6px;
   }
   input[type="checkbox"] {
@@ -61,18 +60,8 @@
   /* EXCEL STYLE GRID COLUMNS */
   .table-wrap { overflow-x: auto; background: var(--white); border: 2px solid var(--primary); }
   table { width: 100%; border-collapse: collapse; min-width: 1050px; }
-  th, td {
-    border: 1px solid #888;
-    padding: 8px 10px;
-    font-size: 0.86rem;
-    text-align: left;
-  }
-  th {
-    background: var(--primary);
-    color: var(--white);
-    font-weight: 600;
-    border-color: #124116;
-  }
+  th, td { border: 1px solid #888; padding: 8px 10px; font-size: 0.86rem; text-align: left; }
+  th { background: var(--primary); color: var(--white); font-weight: 600; border-color: #124116; }
   tr:nth-child(even) { background: #f4fbf5; }
   tr.selected-row { background: #c8e6c9 !important; }
 
@@ -82,8 +71,8 @@
     display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 100;
   }
   .modal-content {
-    background: var(--white); padding: 20px; border-radius: 10px; width: 100%; max-width: 480px;
-    max-height: 90vh; overflow-y: auto;
+    background: var(--white); padding: 20px; border-radius: 10px; width: 100%; max-width: 580px;
+    max-height: 92vh; overflow-y: auto;
   }
 
   /* EXCEL LANDSCAPE PRINT LAYOUT */
@@ -98,12 +87,7 @@
     }
     .table-wrap { overflow: visible; border: 1.5px solid #000; }
     table { width: 100%; min-width: 100%; border-collapse: collapse; }
-    th, td {
-      border: 1px solid #000 !important;
-      padding: 5px 6px !important;
-      font-size: 11px !important;
-      color: #000 !important;
-    }
+    th, td { border: 1px solid #000 !important; padding: 5px 6px !important; font-size: 11px !important; color: #000 !important; }
     th { background: #1b5e20 !important; color: #fff !important; }
     tr.hide-on-print { display: none !important; }
   }
@@ -111,19 +95,18 @@
 </head>
 <body>
 
-<!-- LOGIN SCREEN -->
+<!-- LOGIN SCREEN (NO CREDENTIALS DISPLAYED) -->
 <div id="loginScreen" class="card">
-  <div style="display:flex; justify-content:space-between; align-items:center;">
-    <h2 style="color:var(--primary); margin:0;" data-i18n="appTitle">VILLAGE DATA ENTRY ANM</h2>
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+    <h2 style="color:var(--primary); margin:0; font-size:1.25rem;" data-i18n="appTitle">VILLAGE DATA ENTRY ANM</h2>
     <button class="btn btn-outline" onclick="toggleLang()" id="langBtn1">తెలుగు</button>
   </div>
-  <p style="font-size:0.85rem; color:#555;">Admin: <b>admin / admin123</b> | ANM: <b>ANM101 / pass123</b></p>
   <label data-i18n="userId">User ID</label>
-  <input type="text" id="loginUser" placeholder="admin or ANM101" />
+  <input type="text" id="loginUser" placeholder="Enter User ID" autocomplete="off" />
   <label data-i18n="password">Password</label>
-  <input type="password" id="loginPass" placeholder="••••••" />
-  <p id="loginErr" style="color:red; font-size:0.85rem;"></p>
-  <button class="btn" style="width:100%;" onclick="handleLogin()" data-i18n="login">Login</button>
+  <input type="password" id="loginPass" placeholder="Enter Password" />
+  <p id="loginErr" style="color:red; font-size:0.85rem; margin:4px 0 10px;"></p>
+  <button class="btn" style="width:100%; padding:10px;" onclick="handleLogin()" data-i18n="login">Login</button>
 </div>
 
 <!-- MAIN DASHBOARD -->
@@ -135,7 +118,7 @@
     </div>
     <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
       <button class="btn btn-outline" onclick="toggleLang()" id="langBtn2">తెలుగు</button>
-      <button class="btn btn-outline admin-only" onclick="openModal('adminModal')" data-i18n="manageUsers">Villages & Users</button>
+      <button class="btn btn-outline admin-only" onclick="openModal('adminModal')" data-i18n="manageUsers">🏘️ Villages & Users (Admin)</button>
       <button class="btn btn-outline admin-only" onclick="document.getElementById('csvFileInput').click()">📥 Import Excel (.csv)</button>
       <input type="file" id="csvFileInput" accept=".csv" class="hidden" onchange="importFromExcel(event)" />
       <button class="btn btn-outline" onclick="exportToExcel()" id="excelBtn">📊 Export Excel (.csv)</button>
@@ -145,7 +128,6 @@
   </header>
 
   <div class="container">
-    <!-- PRINT REPORT HEADER -->
     <div class="print-header">
       <h2 style="margin:0; color:#1b5e20;">VILLAGE DATA ENTRY ANM - OFFICIAL EXCEL REGISTER</h2>
       <small id="printMeta"></small>
@@ -199,7 +181,7 @@
   </div>
 </div>
 
-<!-- ADD / EDIT PERSON MODAL -->
+<!-- ADD / EDIT PERSON MODAL (ADMIN ONLY) -->
 <div id="personModal" class="modal hidden">
   <div class="modal-content">
     <h3 style="color:var(--primary); margin-top:0;" id="personModalTitle">Add Person</h3>
@@ -226,22 +208,45 @@
   </div>
 </div>
 
-<!-- ADMIN VILLAGES & USERS MODAL -->
+<!-- ADMIN VILLAGES & USERS MODAL (STRICTLY ADMIN ONLY) -->
 <div id="adminModal" class="modal hidden">
   <div class="modal-content">
-    <h3 style="color:var(--primary); margin-top:0;">Manage Villages & ANM Users</h3>
-    <h4>Add Village</h4>
-    <div style="display:flex; gap:6px;">
-      <input type="text" id="newVilEn" placeholder="Village (English)" />
-      <input type="text" id="newVilTe" placeholder="గ్రామం (తెలుగు)" />
-      <button class="btn" onclick="addVillage()">Add</button>
+    <h3 style="color:var(--primary); margin-top:0;">Admin Control: Villages & ANM Users</h3>
+
+    <!-- SINGLE VILLAGE ADD / EDIT -->
+    <h4 style="margin:6px 0;" id="vilFormTitle">1. Add or Edit Village</h4>
+    <input type="hidden" id="editVilId" />
+    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+      <input type="text" id="newVilEn" placeholder="Village Name (English)" style="flex:1; margin:0;" />
+      <input type="text" id="newVilTe" placeholder="గ్రామం పేరు (తెలుగు)" style="flex:1; margin:0;" />
+      <button class="btn" onclick="saveVillage()" id="saveVilBtn">+ Add</button>
+      <button class="btn btn-outline hidden" onclick="cancelEditVillage()" id="cancelVilBtn">Cancel</button>
     </div>
+
+    <!-- BULK ADD MANY VILLAGES AT ONCE -->
+    <details style="margin-top:8px; background:#f4fbf5; padding:8px; border-radius:6px; border:1px solid #c8e6c9;">
+      <summary style="cursor:pointer; font-weight:600; color:var(--primary); font-size:0.88rem;">
+        + Bulk Add Many Villages at Once (చాలా గ్రామాలను ఒకేసారి చేర్చండి)
+      </summary>
+      <textarea id="bulkVillagesText" rows="3" placeholder="Enter village names separated by comma or new line (e.g., Jainoor, Sirpur, Utnoor)" style="margin-top:6px;"></textarea>
+      <button class="btn" onclick="bulkAddVillages()">Save All Villages</button>
+    </details>
+
+    <!-- SEARCH & EDIT/DELETE VILLAGES -->
+    <input type="text" id="searchVilAdmin" oninput="renderAdminPanel()" placeholder="🔍 Search Village to Edit or Delete..." style="margin-top:10px; margin-bottom:6px;" />
+    <div id="adminVillagesList" style="max-height:180px; overflow-y:auto; border:1px solid #bbb; border-radius:6px; padding:6px; margin-bottom:12px;"></div>
+
     <hr/>
-    <h4>Create ANM User</h4>
-    <input type="text" id="newAnmName" placeholder="ANM Staff Name" />
-    <div id="vilCheckboxes" style="margin-bottom:10px;"></div>
-    <button class="btn" onclick="createAnmUser()">Generate ANM ID & Password</button>
-    <div id="usersList" style="margin-top:12px; font-size:0.85rem;"></div>
+    <!-- MANAGE ANM USERS & ASSIGN VILLAGES -->
+    <h4 style="margin:6px 0;">2. Manage ANM Users & Assign Villages</h4>
+    <input type="text" id="newAnmId" placeholder="ANM User ID (e.g., ADMIN2@123 or ANM102)" style="margin-bottom:6px;" />
+    <input type="text" id="newAnmPass" placeholder="Password" style="margin-bottom:6px;" />
+    <input type="text" id="newAnmName" placeholder="ANM Staff Name" style="margin-bottom:6px;" />
+    <input type="text" id="searchVilAssign" oninput="renderAdminPanel()" placeholder="🔍 Filter villages to assign..." style="margin-bottom:6px;" />
+    <div id="vilCheckboxes" style="max-height:110px; overflow-y:auto; border:1px solid #ddd; border-radius:6px; padding:6px; margin-bottom:8px;"></div>
+    <button class="btn" onclick="saveAnmUser()">Save / Update ANM User</button>
+    <div id="usersList" style="margin-top:10px; font-size:0.85rem; max-height:120px; overflow-y:auto;"></div>
+
     <div style="text-align:right; margin-top:14px;">
       <button class="btn btn-outline" onclick="closeModal('adminModal')">Close</button>
     </div>
@@ -253,6 +258,7 @@ let isTelugu = false;
 let currentUser = null;
 let activeAgeChip = { label: 'All Ages', min: 0, max: 150 };
 let selectedIds = new Set();
+let selectedAssignVillages = new Set();
 let currentFilteredRecords = [];
 
 const agePresets = [
@@ -273,7 +279,7 @@ const i18n = {
     addRecord: "+ Add Person", village: "Village",
     familyNo: "Family No", name: "Person Name", dob: "DOB", age: "Age",
     gender: "Gender", mobile: "Mobile", aadhaar: "Aadhaar Number", actions: "Actions",
-    manageUsers: "Villages & Users"
+    manageUsers: "🏘️ Villages & Users (Admin)"
   },
   te: {
     appTitle: "గ్రామ డేటా ఎంట్రీ ANM", userId: "యూజర్ ఐడి", password: "పాస్‌వర్డ్", login: "లాగిన్",
@@ -281,26 +287,25 @@ const i18n = {
     addRecord: "+ వ్యక్తిని చేర్చు", village: "గ్రామం",
     familyNo: "కుటుంబం నం", name: "వ్యక్తి పేరు", dob: "పుట్టిన తేదీ", age: "వయస్సు",
     gender: "లింగం", mobile: "మొబైల్", aadhaar: "ఆధార్ నంబర్", actions: "చర్యలు",
-    manageUsers: "గ్రామాలు & యూజర్లు"
+    manageUsers: "🏘️ గ్రామాలు & యూజర్లు (Admin)"
   }
 };
 
-let db = JSON.parse(localStorage.getItem('anm_web_db')) || {
+let db = JSON.parse(localStorage.getItem('anm_web_db_v2')) || {
   villages: [
-    { id: 'V1', nameEn: 'Rampur', nameTe: 'రాంపూర్' },
-    { id: 'V2', nameEn: 'Lakshmipuram', nameTe: 'లక్ష్మీపురం' }
+    { id: 'V1', nameEn: 'Jainoor', nameTe: 'జైనూర్' },
+    { id: 'V2', nameEn: 'Sirpur', nameTe: 'సిర్పూర్' }
   ],
   users: [
-    { id: 'ANM101', pass: 'pass123', name: 'Sita Devi (ANM)', villages: ['V1'], active: true }
+    { id: 'ADMIN2@123', pass: 'ADMIN2@123', name: 'ANM Field Staff', villages: ['V1', 'V2'], active: true }
   ],
   records: [
     { id: 'R1', villageId: 'V1', family: 'FAM-101', name: 'Ramesh Kumar', dob: '1988-05-14', gender: 'Male', mobile: '9876543210', aadhaar: '451289562314' },
-    { id: 'R2', villageId: 'V1', family: 'FAM-101', name: 'Kavitha Rani', dob: '1992-08-22', gender: 'Female', mobile: '9876543211', aadhaar: '784512369852' },
-    { id: 'R3', villageId: 'V2', family: 'FAM-201', name: 'Lakshmi Narayana', dob: '1958-02-10', gender: 'Male', mobile: '9123456780', aadhaar: '321456987412' }
+    { id: 'R2', villageId: 'V1', family: 'FAM-101', name: 'Kavitha Rani', dob: '1992-08-22', gender: 'Female', mobile: '9876543211', aadhaar: '784512369852' }
   ]
 };
 
-function saveDb() { localStorage.setItem('anm_web_db', JSON.stringify(db)); }
+function saveDb() { localStorage.setItem('anm_web_db_v2', JSON.stringify(db)); }
 
 function formatAadhaar(num) {
   const clean = (num || '').replace(/\D/g, '');
@@ -334,25 +339,34 @@ function toggleLang() {
     const key = el.getAttribute('data-i18n');
     if (dict[key]) el.innerText = dict[key];
   });
-  if (currentUser) renderTable();
+  if (currentUser) initDashboard();
 }
 
 function handleLogin() {
   const u = document.getElementById('loginUser').value.trim();
   const p = document.getElementById('loginPass').value.trim();
-  if (u === 'admin' && p === 'admin123') {
-    currentUser = { role: 'ADMIN', id: 'admin', villages: db.villages.map(v => v.id) };
+
+  if (u === 'ADMIN@123' && p === 'ADMIN@123') {
+    currentUser = { role: 'ADMIN', id: 'ADMIN@123', villages: db.villages.map(v => v.id) };
   } else {
     const found = db.users.find(x => x.id === u && x.pass === p && x.active);
     if (found) currentUser = { role: 'ANM', id: found.id, villages: found.villages };
   }
+
   if (!currentUser) {
-    document.getElementById('loginErr').innerText = 'Invalid ID/Password or Account Deactivated';
+    document.getElementById('loginErr').innerText = isTelugu ? 'తప్పు యూజర్ ఐడి లేదా పాస్‌వర్డ్' : 'Invalid User ID or Password';
     return;
   }
+
+  document.getElementById('loginErr').innerText = '';
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
   document.getElementById('loginScreen').classList.add('hidden');
   document.getElementById('appScreen').classList.remove('hidden');
-  document.getElementById('roleBadge').innerText = currentUser.role === 'ADMIN' ? 'Role: ADMIN (Full Control)' : `Role: ${currentUser.id} (Read-Only)`;
+  document.getElementById('roleBadge').innerText = currentUser.role === 'ADMIN'
+    ? 'Role: ADMIN (Full Control)'
+    : `Role: ${currentUser.id} (Read-Only)`;
+
   document.querySelectorAll('.admin-only').forEach(el => {
     el.style.display = currentUser.role === 'ADMIN' ? '' : 'none';
   });
@@ -372,12 +386,14 @@ function initDashboard() {
     : db.villages.filter(v => currentUser.villages.includes(v.id));
 
   const vf = document.getElementById('villageFilter');
-  vf.innerHTML = `<option value="ALL">All Assigned Villages</option>` +
+  const prevVal = vf.value;
+  vf.innerHTML = `<option value="ALL">All Assigned Villages (${allowedVillages.length})</option>` +
     allowedVillages.map(v => `<option value="${v.id}">${v.nameEn} (${v.nameTe})</option>`).join('');
+  if ([...vf.options].some(o => o.value === prevVal)) vf.value = prevVal;
 
   const chipsDiv = document.getElementById('ageChips');
   chipsDiv.innerHTML = agePresets.map((c, idx) =>
-    `<button class="chip ${idx===0?'active':''}" onclick="selectChip(${idx}, this)">${c.label}</button>`
+    `<button class="chip ${c.label === activeAgeChip.label ? 'active' : ''}" onclick="selectChip(${idx}, this)">${c.label}</button>`
   ).join('');
 
   renderTable();
@@ -403,11 +419,8 @@ function toggleRowSelect(id, checkbox) {
 }
 
 function toggleSelectAll(masterBox) {
-  if (masterBox.checked) {
-    currentFilteredRecords.forEach(r => selectedIds.add(r.id));
-  } else {
-    currentFilteredRecords.forEach(r => selectedIds.delete(r.id));
-  }
+  if (masterBox.checked) currentFilteredRecords.forEach(r => selectedIds.add(r.id));
+  else currentFilteredRecords.forEach(r => selectedIds.delete(r.id));
   renderTable();
 }
 
@@ -433,6 +446,7 @@ function updateSelectionUI() {
 }
 
 function importFromExcel(event) {
+  if (currentUser?.role !== 'ADMIN') return;
   const file = event.target.files[0];
   if (!file) return;
   const reader = new FileReader();
@@ -445,7 +459,7 @@ function importFromExcel(event) {
       const vilName = cols[1];
       let vilObj = db.villages.find(v => v.nameEn.toLowerCase() === vilName.toLowerCase() || v.nameTe === vilName);
       if (!vilObj) {
-        vilObj = { id: 'V' + (db.villages.length + 1) + '_' + i, nameEn: vilName, nameTe: vilName };
+        vilObj = { id: 'V' + Date.now() + '_' + i, nameEn: vilName, nameTe: vilName };
         db.villages.push(vilObj);
       }
       const aadhaarClean = cols[8].replace(/\D/g, '');
@@ -511,7 +525,6 @@ function exportToExcel() {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   const today = new Date().toISOString().slice(0, 10);
-
   link.href = url;
   link.download = `Village_Data_ANM_${today}.csv`;
   document.body.appendChild(link);
@@ -600,7 +613,8 @@ function renderTable() {
 }
 
 function openPersonModal(id = null) {
-  document.getElementById('pVillage').innerHTML = db.villages.map(v => `<option value="${v.id}">${v.nameEn}</option>`).join('');
+  if (currentUser?.role !== 'ADMIN') return;
+  document.getElementById('pVillage').innerHTML = db.villages.map(v => `<option value="${v.id}">${v.nameEn} (${v.nameTe})</option>`).join('');
   if (id) {
     const r = db.records.find(x => x.id === id);
     document.getElementById('personModalTitle').innerText = 'Edit Record';
@@ -631,6 +645,7 @@ function previewAge() {
 }
 
 function savePerson() {
+  if (currentUser?.role !== 'ADMIN') return;
   const id = document.getElementById('editId').value;
   const aadhaar = document.getElementById('pAadhaar').value.replace(/\D/g, '');
   const mobile = document.getElementById('pMobile').value.replace(/\D/g, '');
@@ -659,6 +674,7 @@ function savePerson() {
 }
 
 function deletePerson(id) {
+  if (currentUser?.role !== 'ADMIN') return;
   if (confirm('Delete this record?')) {
     db.records = db.records.filter(x => x.id !== id);
     selectedIds.delete(id);
@@ -668,41 +684,163 @@ function deletePerson(id) {
 }
 
 function openModal(id) {
-  if (id === 'adminModal') renderAdminPanel();
+  if (id === 'adminModal') {
+    if (currentUser?.role !== 'ADMIN') return;
+    selectedAssignVillages.clear();
+    renderAdminPanel();
+  }
   document.getElementById(id).classList.remove('hidden');
 }
 function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
 function renderAdminPanel() {
-  document.getElementById('vilCheckboxes').innerHTML = db.villages.map(v =>
-    `<label style="display:inline-block; margin-right:10px;"><input type="checkbox" class="assign-vil" value="${v.id}" style="width:auto;" /> ${v.nameEn}</label>`
-  ).join('');
-  document.getElementById('usersList').innerHTML = '<b>Existing ANM Users:</b><br/>' + db.users.map(u =>
-    `<div style="padding:4px 0; border-bottom:1px solid #eee;">${u.id} (${u.name}) | Pass: <b>${u.pass}</b> | Villages: ${u.villages.join(', ')}</div>`
+  const qVil = (document.getElementById('searchVilAdmin')?.value || '').toLowerCase();
+  const filteredVils = db.villages.filter(v =>
+    v.nameEn.toLowerCase().includes(qVil) || v.nameTe.toLowerCase().includes(qVil)
+  );
+
+  document.getElementById('adminVillagesList').innerHTML = filteredVils.length === 0
+    ? '<small style="color:#777;">No villages found.</small>'
+    : filteredVils.map((v, idx) => `
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:5px 4px; border-bottom:1px solid #eee; font-size:0.86rem;">
+        <span><b>${idx + 1}.</b> ${v.nameEn} (${v.nameTe})</span>
+        <div style="display:flex; gap:5px;">
+          <button class="btn btn-outline" style="padding:3px 8px; font-size:0.78rem;" onclick="editVillage('${v.id}')">Edit</button>
+          <button class="btn btn-danger" style="padding:3px 8px; font-size:0.78rem;" onclick="deleteVillage('${v.id}')">Del</button>
+        </div>
+      </div>
+    `).join('');
+
+  const qAssign = (document.getElementById('searchVilAssign')?.value || '').toLowerCase();
+  const assignList = db.villages.filter(v =>
+    v.nameEn.toLowerCase().includes(qAssign) || v.nameTe.toLowerCase().includes(qAssign)
+  );
+  document.getElementById('vilCheckboxes').innerHTML = assignList.map(v => `
+    <label style="display:inline-block; margin-right:10px; margin-bottom:4px; font-size:0.85rem;">
+      <input type="checkbox" ${selectedAssignVillages.has(v.id) ? 'checked' : ''}
+        onchange="toggleAssignVil('${v.id}', this)" style="width:auto;" /> ${v.nameEn}
+    </label>
+  `).join('');
+
+  document.getElementById('usersList').innerHTML = '<b>ANM Users List:</b><br/>' + db.users.map(u =>
+    `<div style="padding:4px 0; border-bottom:1px solid #eee; display:flex; justify-content:space-between; align-items:center;">
+      <span><b>${u.id}</b> (${u.name}) | Villages: ${u.villages.length}</span>
+      <button class="btn btn-outline" style="padding:2px 7px; font-size:0.76rem;" onclick="loadUserToEdit('${u.id}')">Edit</button>
+    </div>`
   ).join('');
 }
 
-function addVillage() {
+function toggleAssignVil(id, box) {
+  if (box.checked) selectedAssignVillages.add(id);
+  else selectedAssignVillages.delete(id);
+}
+
+function saveVillage() {
+  if (currentUser?.role !== 'ADMIN') return;
+  const editId = document.getElementById('editVilId').value;
   const en = document.getElementById('newVilEn').value.trim();
   const te = document.getElementById('newVilTe').value.trim() || en;
   if (!en) return;
-  db.villages.push({ id: 'V' + (db.villages.length + 1), nameEn: en, nameTe: te });
+
+  if (editId) {
+    const idx = db.villages.findIndex(v => v.id === editId);
+    if (idx > -1) db.villages[idx] = { id: editId, nameEn: en, nameTe: te };
+  } else {
+    db.villages.push({ id: 'V' + Date.now(), nameEn: en, nameTe: te });
+  }
   saveDb();
-  document.getElementById('newVilEn').value = '';
-  document.getElementById('newVilTe').value = '';
+  cancelEditVillage();
   renderAdminPanel();
   initDashboard();
 }
 
-function createAnmUser() {
-  const name = document.getElementById('newAnmName').value.trim();
-  const selected = Array.from(document.querySelectorAll('.assign-vil:checked')).map(c => c.value);
-  if (!name || selected.length === 0) { alert('Enter name and select at least one village.'); return; }
-  const id = 'ANM' + Math.floor(100 + Math.random() * 900);
-  const pass = 'pass' + Math.floor(1000 + Math.random() * 9000);
-  db.users.push({ id, pass, name, villages: selected, active: true });
+function bulkAddVillages() {
+  if (currentUser?.role !== 'ADMIN') return;
+  const raw = document.getElementById('bulkVillagesText').value;
+  const names = raw.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
+  if (names.length === 0) return;
+
+  let added = 0;
+  names.forEach((name, idx) => {
+    const exists = db.villages.some(v => v.nameEn.toLowerCase() === name.toLowerCase());
+    if (!exists) {
+      db.villages.push({ id: 'V' + Date.now() + '_' + idx, nameEn: name, nameTe: name });
+      added++;
+    }
+  });
   saveDb();
+  document.getElementById('bulkVillagesText').value = '';
+  renderAdminPanel();
+  initDashboard();
+  alert(`${added} new villages added.`);
+}
+
+function editVillage(id) {
+  if (currentUser?.role !== 'ADMIN') return;
+  const v = db.villages.find(x => x.id === id);
+  if (!v) return;
+  document.getElementById('editVilId').value = v.id;
+  document.getElementById('newVilEn').value = v.nameEn;
+  document.getElementById('newVilTe').value = v.nameTe;
+  document.getElementById('vilFormTitle').innerText = 'Edit Village';
+  document.getElementById('saveVilBtn').innerText = 'Update';
+  document.getElementById('cancelVilBtn').classList.remove('hidden');
+}
+
+function cancelEditVillage() {
+  document.getElementById('editVilId').value = '';
+  document.getElementById('newVilEn').value = '';
+  document.getElementById('newVilTe').value = '';
+  document.getElementById('vilFormTitle').innerText = '1. Add or Edit Village';
+  document.getElementById('saveVilBtn').innerText = '+ Add';
+  document.getElementById('cancelVilBtn').classList.add('hidden');
+}
+
+function deleteVillage(id) {
+  if (currentUser?.role !== 'ADMIN') return;
+  const hasRecords = db.records.some(r => r.villageId === id);
+  const msg = hasRecords
+    ? 'ఈ గ్రామంలో జనాభా రికార్డులు ఉన్నాయి. అయినా గ్రామాన్ని తొలగించాలా?'
+    : 'ఈ గ్రామాన్ని తొలగించాలా (Delete Village)?';
+  if (!confirm(msg)) return;
+
+  db.villages = db.villages.filter(v => v.id !== id);
+  saveDb();
+  renderAdminPanel();
+  initDashboard();
+}
+
+function loadUserToEdit(userId) {
+  const u = db.users.find(x => x.id === userId);
+  if (!u) return;
+  document.getElementById('newAnmId').value = u.id;
+  document.getElementById('newAnmPass').value = u.pass;
+  document.getElementById('newAnmName').value = u.name;
+  selectedAssignVillages = new Set(u.villages);
+  renderAdminPanel();
+}
+
+function saveAnmUser() {
+  if (currentUser?.role !== 'ADMIN') return;
+  const id = document.getElementById('newAnmId').value.trim();
+  const pass = document.getElementById('newAnmPass').value.trim();
+  const name = document.getElementById('newAnmName').value.trim() || id;
+  const selected = Array.from(selectedAssignVillages);
+  if (!id || !pass || selected.length === 0) {
+    alert('Enter User ID, Password, and select at least one village.');
+    return;
+  }
+  const existingIdx = db.users.findIndex(u => u.id === id);
+  if (existingIdx > -1) {
+    db.users[existingIdx] = { id, pass, name, villages: selected, active: true };
+  } else {
+    db.users.push({ id, pass, name, villages: selected, active: true });
+  }
+  saveDb();
+  document.getElementById('newAnmId').value = '';
+  document.getElementById('newAnmPass').value = '';
   document.getElementById('newAnmName').value = '';
+  selectedAssignVillages.clear();
   renderAdminPanel();
 }
 </script>
