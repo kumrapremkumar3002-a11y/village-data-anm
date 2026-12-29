@@ -318,6 +318,12 @@ function renderTable(){
     if(!isNaN(minA)||!isNaN(maxA)){const low=isNaN(minA)?0:minA,high=isNaN(maxA)?150:maxA;if(ageObj.years<low||ageObj.years>high)return false;}
     else if(ageObj.years<activeAgeChip.min||ageObj.years>activeAgeChip.max)return false;
     return true;
+  }).sort((a,b)=>{
+    const fA=(a.family||'').trim(),fB=(b.family||'').trim();
+    if(!fA&&fB)return 1;if(fA&&!fB)return -1;
+    const cmp=fA.localeCompare(fB,undefined,{numeric:true,sensitivity:'base'});
+    if(cmp!==0)return cmp;
+    return (a.villageId||'').localeCompare(b.villageId||'');
   });
   document.getElementById('statTotal').innerText=currentFilteredRecords.length;
   document.getElementById('statMale').innerText=currentFilteredRecords.filter(x=>x.gender==='Male').length;
@@ -443,7 +449,7 @@ function showCloudError(err, prefix='') {
 async function fetchCloudData() {
   const [vRes, rRes] = await Promise.all([
     cloud.from('villages').select('*').order('name_en'),
-    cloud.from('records').select('*').order('name')
+    cloud.from('records').select('*').order('family')
   ]);
   if (vRes.error) throw vRes.error;
   if (rRes.error) throw rRes.error;
