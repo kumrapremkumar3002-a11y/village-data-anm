@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>VILLAGE DATA ENTRY ANM</title>
+<title>VILLAGE DATA ENTRY ASHA</title>
 <style>
   :root { --primary:#1b5e20; --primary-light:#2e7d32; --bg-light:#e8f5e9; --white:#fff; --text:#1c2820; }
   * { box-sizing:border-box; font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif; }
@@ -29,12 +29,13 @@
   .chip { padding:6px 12px; border-radius:20px; border:1px solid var(--primary); background:var(--white); color:var(--primary); cursor:pointer; font-size:.82rem; font-weight:600; }
   .chip.active { background:var(--primary); color:var(--white); }
   .table-wrap { overflow-x:auto; background:var(--white); border:2px solid var(--primary); }
-  table { width:100%; border-collapse:collapse; min-width:1050px; }
+  table { width:100%; border-collapse:collapse; min-width:1250px; }
   th,td { border:1px solid #888; padding:8px 10px; font-size:.86rem; text-align:left; }
   th { background:var(--primary); color:var(--white); font-weight:600; border-color:#124116; }
   tr:nth-child(even) { background:#f4fbf5; }
   tr.selected-row { background:#c8e6c9 !important; }
   .print-header { display:none; }
+  .print-signature { display:none; }
   .modal { position:fixed; inset:0; background:rgba(0,0,0,.5); display:flex; align-items:center; justify-content:center; padding:16px; z-index:100; }
   .modal-content { background:var(--white); padding:20px; border-radius:10px; width:100%; max-width:580px; max-height:92vh; overflow-y:auto; }
   @page { size:A4 landscape; margin:8mm; }
@@ -45,16 +46,21 @@
     .print-header { display:block; text-align:center; margin-bottom:8px; border-bottom:2px solid #1b5e20; padding-bottom:5px; }
     .table-wrap { overflow:visible; border:1.5px solid #000; }
     table { width:100%; min-width:100%; border-collapse:collapse; }
-    th,td { border:1px solid #000 !important; padding:5px 6px !important; font-size:11px !important; color:#000 !important; }
+    th,td { border:1px solid #000 !important; padding:5px 6px !important; font-size:10.5px !important; color:#000 !important; }
     th { background:#1b5e20 !important; color:#fff !important; }
     tr.hide-on-print { display:none !important; }
+    .print-signature { display:flex; justify-content:flex-end; margin-top:34px; padding-right:16px; page-break-inside:avoid; break-inside:avoid; }
+    .sig-box { text-align:center; min-width:220px; }
+    .sig-line { border-top:1.5px solid #000; margin-bottom:6px; width:100%; }
+    .sig-name { font-weight:700; font-size:12px; color:#000; }
+    .sig-label { font-size:11px; color:#333; margin-top:2px; }
   }
 </style>
 </head>
 <body>
 <div id="loginScreen" class="card">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-    <h2 style="color:var(--primary);margin:0;font-size:1.25rem;" data-i18n="appTitle">VILLAGE DATA ENTRY ANM</h2>
+    <h2 style="color:var(--primary);margin:0;font-size:1.25rem;" data-i18n="appTitle">VILLAGE DATA ENTRY ASHA</h2>
     <button class="btn btn-outline" onclick="toggleLang()" id="langBtn1">తెలుగు</button>
   </div>
   <label data-i18n="userId">User ID</label><input type="text" id="loginUser" placeholder="Enter Supabase Email" autocomplete="username" />
@@ -65,7 +71,7 @@
 
 <div id="appScreen" class="hidden">
 <header class="no-print">
-  <div><h1 data-i18n="appTitle">VILLAGE DATA ENTRY ANM</h1><small id="roleBadge"></small></div>
+  <div><h1 data-i18n="appTitle">VILLAGE DATA ENTRY ASHA</h1><small id="roleBadge"></small></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
     <button class="btn btn-outline" onclick="toggleLang()" id="langBtn2">తెలుగు</button>
     <button class="btn btn-outline admin-only" onclick="openModal('adminModal')" data-i18n="manageUsers">🏘️ Villages & Users (Admin)</button>
@@ -83,7 +89,7 @@
 
 <div class="container">
   <div class="print-header">
-    <h2 style="margin:0;color:#1b5e20;">VILLAGE DATA ENTRY ANM - OFFICIAL EXCEL REGISTER</h2>
+    <h2 style="margin:0;color:#1b5e20;">VILLAGE DATA ENTRY ASHA - OFFICIAL EXCEL REGISTER</h2>
     <small id="printMeta"></small>
   </div>
   <div class="stats no-print">
@@ -109,10 +115,18 @@
         <th style="width:50px;">S.No</th><th data-i18n="village">Village</th><th data-i18n="familyNo">Family No</th>
         <th data-i18n="name">Person Name</th><th>Father / Husband</th><th data-i18n="dob">DOB</th><th data-i18n="age">Age (Years)</th>
         <th data-i18n="gender">Gender</th><th data-i18n="mobile">Mobile</th><th data-i18n="aadhaar">Aadhaar Number</th>
+        <th data-i18n="symptoms">Health Symptoms</th><th data-i18n="tablets">Tablet Names</th>
         <th class="admin-only no-print" data-i18n="actions">Actions</th>
       </tr></thead>
       <tbody id="recordsBody"></tbody>
     </table>
+  </div>
+  <div class="print-signature">
+    <div class="sig-box">
+      <div class="sig-line"></div>
+      <div class="sig-name">M.PARVATHI BAI (ASHA)</div>
+      <div class="sig-label">Signature</div>
+    </div>
   </div>
 </div>
 </div>
@@ -129,13 +143,15 @@
   <label>Gender</label><select id="pGender"><option value="Female">Female</option><option value="Male">Male</option></select>
   <label>10-Digit Mobile</label><input type="text" id="pMobile" maxlength="10" />
   <label>12-Digit Aadhaar</label><input type="text" id="pAadhaar" maxlength="12" />
+  <label>Health Symptoms</label><input type="text" id="pSymptoms" placeholder="e.g., Fever, Cough, BP" />
+  <label>Tablet Names</label><input type="text" id="pTablets" placeholder="e.g., Paracetamol, Iron" />
   <div style="display:flex;gap:8px;justify-content:flex-end;">
     <button class="btn btn-outline" onclick="closeModal('personModal')">Cancel</button><button class="btn" onclick="savePerson()">Save Record</button>
   </div>
 </div></div>
 
 <div id="adminModal" class="modal hidden"><div class="modal-content">
-  <h3 style="color:var(--primary);margin-top:0;">Admin Control: Villages & ANM Users</h3>
+  <h3 style="color:var(--primary);margin-top:0;">Admin Control: Villages & ASHA Users</h3>
   <h4 style="margin:6px 0;" id="vilFormTitle">1. Add or Edit Village</h4>
   <input type="hidden" id="editVilId" />
   <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -151,14 +167,14 @@
   <input type="text" id="searchVilAdmin" oninput="renderAdminPanel()" placeholder="🔍 Search Village to Edit or Delete..." style="margin-top:10px;margin-bottom:6px;" />
   <div id="adminVillagesList" style="max-height:180px;overflow-y:auto;border:1px solid #bbb;border-radius:6px;padding:6px;margin-bottom:12px;"></div>
   <hr />
-  <h4 style="margin:6px 0;">2. ANM Accounts</h4>
-  <p style="font-size:.86rem;color:#555;">ANM accounts are created securely in Supabase → Authentication → Users. Add the same user UID to the profiles table with role ANM. Do not enter passwords here.</p>
-  <input type="text" id="newAnmId" placeholder="ANM User ID (e.g., ADMIN2@123 or ANM102)" style="margin-bottom:6px;" />
+  <h4 style="margin:6px 0;">2. ASHA Accounts</h4>
+  <p style="font-size:.86rem;color:#555;">ASHA accounts are created securely in Supabase → Authentication → Users. Add the same user UID to the profiles table with role ASHA. Do not enter passwords here.</p>
+  <input type="text" id="newAnmId" placeholder="ASHA User ID (e.g., ADMIN2@123 or ASHA102)" style="margin-bottom:6px;" />
   <input type="text" id="newAnmPass" placeholder="Password" style="margin-bottom:6px;" />
-  <input type="text" id="newAnmName" placeholder="ANM Staff Name" style="margin-bottom:6px;" />
+  <input type="text" id="newAnmName" placeholder="ASHA Staff Name" style="margin-bottom:6px;" />
   <input type="text" id="searchVilAssign" oninput="renderAdminPanel()" placeholder="🔍 Filter villages to assign..." style="margin-bottom:6px;" />
   <div id="vilCheckboxes" style="max-height:110px;overflow-y:auto;border:1px solid #ddd;border-radius:6px;padding:6px;margin-bottom:8px;"></div>
-  <button class="btn" onclick="saveAnmUser()">Save / Update ANM User</button>
+  <button class="btn" onclick="saveAnmUser()">Save / Update ASHA User</button>
   <div id="usersList" style="margin-top:10px;font-size:.85rem;max-height:120px;overflow-y:auto;"></div>
   <div style="text-align:right;margin-top:14px;"><button class="btn btn-outline" onclick="closeModal('adminModal')">Close</button></div>
 </div></div>
@@ -177,16 +193,16 @@ const agePresets = [
   {label:'46-60',min:46,max:60},{label:'Above 60',min:61,max:150}
 ];
 const i18n = {
-  en:{appTitle:"VILLAGE DATA ENTRY ANM",userId:"User ID",password:"Password",login:"Login",totalPersons:"Total Persons",male:"Male",female:"Female",selectedPrint:"Selected Candidates",addRecord:"+ Add Person",village:"Village",familyNo:"Family No",name:"Person Name",dob:"DOB",age:"Age (Years)",gender:"Gender",mobile:"Mobile",aadhaar:"Aadhaar Number",actions:"Actions",manageUsers:"🏘️ Villages & Users (Admin)"},
-  te:{appTitle:"గ్రామ డేటా ఎంట్రీ ANM",userId:"యూజర్ ఐడి",password:"పాస్‌వర్డ్",login:"లాగిన్",totalPersons:"మొత్తం జనాభా",male:"పురుషులు",female:"స్త్రీలు",selectedPrint:"ఎంచుకున్న అభ్యర్థులు",addRecord:"+ వ్యక్తిని చేర్చు",village:"గ్రామం",familyNo:"కుటుంబం నం",name:"వ్యక్తి పేరు",dob:"పుట్టిన తేదీ",age:"వయస్సు (సంవత్సరాలు)",gender:"లింగం",mobile:"మొబైల్",aadhaar:"ఆధార్ నంబర్",actions:"చర్యలు",manageUsers:"🏘️ గ్రామాలు & యూజర్లు (Admin)"}
+  en:{appTitle:"VILLAGE DATA ENTRY ASHA",userId:"User ID",password:"Password",login:"Login",totalPersons:"Total Persons",male:"Male",female:"Female",selectedPrint:"Selected Candidates",addRecord:"+ Add Person",village:"Village",familyNo:"Family No",name:"Person Name",dob:"DOB",age:"Age (Years)",gender:"Gender",mobile:"Mobile",aadhaar:"Aadhaar Number",symptoms:"Health Symptoms",tablets:"Tablet Names",actions:"Actions",manageUsers:"🏘️ Villages & Users (Admin)"},
+  te:{appTitle:"గ్రామ డేటా ఎంట్రీ ASHA",userId:"యూజర్ ఐడి",password:"పాస్‌వర్డ్",login:"లాగిన్",totalPersons:"మొత్తం జనాభా",male:"పురుషులు",female:"స్త్రీలు",selectedPrint:"ఎంచుకున్న అభ్యర్థులు",addRecord:"+ వ్యక్తిని చేర్చు",village:"గ్రామం",familyNo:"కుటుంబం నం",name:"వ్యక్తి పేరు",dob:"పుట్టిన తేదీ",age:"వయస్సు (సంవత్సరాలు)",gender:"లింగం",mobile:"మొబైల్",aadhaar:"ఆధార్ నంబర్",symptoms:"ఆరోగ్య లక్షణాలు",tablets:"టాబ్లెట్ పేర్లు",actions:"చర్యలు",manageUsers:"🏘️ గ్రామాలు & యూజర్లు (Admin)"}
 };
 
 let db = JSON.parse(localStorage.getItem('anm_web_db_v2')) || {
   villages:[{id:'V1',nameEn:'Jainoor',nameTe:'జైనూర్'},{id:'V2',nameEn:'Sirpur',nameTe:'సిర్పూర్'}],
-  users:[{id:'ADMIN2@123',pass:'ADMIN2@123',name:'ANM Field Staff',villages:['V1','V2'],active:true}],
+  users:[{id:'ADMIN2@123',pass:'ADMIN2@123',name:'ASHA Field Staff',villages:['V1','V2'],active:true}],
   records:[
-    {id:'R1',villageId:'V1',family:'FAM-101',name:'Ramesh Kumar',relation:'S/o Mohan Kumar',dob:'1988-05-14',gender:'Male',mobile:'9876543210',aadhaar:'451289562314'},
-    {id:'R2',villageId:'V1',family:'FAM-101',name:'Kavitha Rani',relation:'W/o Ramesh Kumar',dob:'1992-08-22',gender:'Female',mobile:'9876543211',aadhaar:'784512369852'}
+    {id:'R1',villageId:'V1',family:'FAM-101',name:'Ramesh Kumar',relation:'S/o Mohan Kumar',dob:'1988-05-14',gender:'Male',mobile:'9876543210',aadhaar:'451289562314',symptoms:'',tablets:''},
+    {id:'R2',villageId:'V1',family:'FAM-101',name:'Kavitha Rani',relation:'W/o Ramesh Kumar',dob:'1992-08-22',gender:'Female',mobile:'9876543211',aadhaar:'784512369852',symptoms:'',tablets:''}
   ]
 };
 function saveDb(){localStorage.setItem('anm_web_db_v2',JSON.stringify(db));}
@@ -212,7 +228,7 @@ function toggleLang(){
 function handleLogin(){
   const u=document.getElementById('loginUser').value.trim(),p=document.getElementById('loginPass').value.trim();
   if(u==='ADMIN@123'&&p==='ADMIN@123')currentUser={role:'ADMIN',id:'ADMIN@123',villages:db.villages.map(v=>v.id)};
-  else{const found=db.users.find(x=>x.id===u&&x.pass===p&&x.active);if(found)currentUser={role:'ANM',id:found.id,villages:found.villages};}
+  else{const found=db.users.find(x=>x.id===u&&x.pass===p&&x.active);if(found)currentUser={role:'ASHA',id:found.id,villages:found.villages};}
   if(!currentUser){document.getElementById('loginErr').innerText=isTelugu?'తప్పు యూజర్ ఐడి లేదా పాస్‌వర్డ్':'Invalid User ID or Password';return;}
   document.getElementById('loginErr').innerText='';
   document.getElementById('loginUser').value='';document.getElementById('loginPass').value='';
@@ -223,7 +239,7 @@ function handleLogin(){
 }
 function logout(){currentUser=null;selectedIds.clear();document.getElementById('appScreen').classList.add('hidden');document.getElementById('loginScreen').classList.remove('hidden');}
 function initDashboard(){
-  const allowedVillages=db.villages; // SAME DATA: Admin and ANM both see all village records
+  const allowedVillages=db.villages; // SAME DATA: Admin and ASHA both see all village records
   const vf=document.getElementById('villageFilter'),prevVal=vf.value;
   vf.innerHTML=`<option value="ALL">All Assigned Villages (${allowedVillages.length})</option>`+allowedVillages.map(v=>`<option value="${v.id}">${v.nameEn} (${v.nameTe})</option>`).join('');
   if([...vf.options].some(o=>o.value===prevVal))vf.value=prevVal;
@@ -253,8 +269,9 @@ function importFromExcel(event){
       const cols=lines[i].split(',').map(c=>c.replace(/^"|"$/g,'').trim());if(cols.length<9)continue;
       const vilName=cols[1];let vilObj=db.villages.find(v=>v.nameEn.toLowerCase()===vilName.toLowerCase()||v.nameTe===vilName);
       if(!vilObj){vilObj={id:'V'+Date.now()+'_'+i,nameEn:vilName,nameTe:vilName};db.villages.push(vilObj);}
-      const aadhaarClean=cols[8].replace(/\D/g,''),mobileClean=cols[7].replace(/\D/g,'');
-      if(aadhaarClean.length===12){db.records.push({id:'R'+Date.now()+'_'+i,villageId:vilObj.id,family:cols[2].toUpperCase(),name:cols[3],dob:cols[4],gender:cols[6],mobile:mobileClean,aadhaar:aadhaarClean});importedCount++;}
+      const hasRelation=cols.length>=10;
+      const aadhaarClean=cols[hasRelation?9:8].replace(/\D/g,''),mobileClean=cols[hasRelation?8:7].replace(/\D/g,'');
+      if(aadhaarClean.length===12){db.records.push({id:'R'+Date.now()+'_'+i,villageId:vilObj.id,family:cols[2].toUpperCase(),name:cols[3],relation:hasRelation?cols[4]:'',dob:cols[hasRelation?5:4],gender:cols[hasRelation?7:6],mobile:mobileClean,aadhaar:aadhaarClean,symptoms:cols[10]||'',tablets:cols[11]||''});importedCount++;}
     }
     saveDb();initDashboard();alert(`Successfully imported ${importedCount} records from Excel CSV.`);event.target.value='';
   };reader.readAsText(file);
@@ -263,15 +280,15 @@ function exportToExcel(){
   const hasSelection=selectedIds.size>0;
   const targetRecords=hasSelection?currentFilteredRecords.filter(r=>selectedIds.has(r.id)):currentFilteredRecords;
   if(targetRecords.length===0){alert(isTelugu?'డౌన్‌లోడ్ చేయడానికి డేటా లేదు.':'No records available to export.');return;}
-  const headers=['S.No','Village','Family No','Person Name','Father / Husband','DOB','Age (Years)','Gender','Mobile','Aadhaar Number'];
+  const headers=['S.No','Village','Family No','Person Name','Father / Husband','DOB','Age (Years)','Gender','Mobile','Aadhaar Number','Health Symptoms','Tablet Names'];
   const csvRows=[headers.join(',')];
   targetRecords.forEach((r,idx)=>{
     const vil=db.villages.find(v=>v.id===r.villageId),vilName=vil?(isTelugu?vil.nameTe:vil.nameEn):r.villageId;
     const ageText=calcExactAge(r.dob).text,aadhaarFormatted=formatAadhaar(r.aadhaar);
-    csvRows.push([idx+1,`"${vilName.replace(/"/g,'""')}"`,`"${r.family}"`,`"${r.name.replace(/"/g,'""')}"`,`"${(r.relation||'').replace(/"/g,'""')}"`,`"${r.dob}"`,`"${ageText}"`,`"${r.gender}"`,`"${r.mobile}"`,`"${aadhaarFormatted}"`].join(','));
+    csvRows.push([idx+1,`"${vilName.replace(/"/g,'""')}"`,`"${r.family}"`,`"${r.name.replace(/"/g,'""')}"`,`"${(r.relation||'').replace(/"/g,'""')}"`,`"${r.dob}"`,`"${ageText}"`,`"${r.gender}"`,`"${r.mobile}"`,`"${aadhaarFormatted}"`,`"${(r.symptoms||'').replace(/"/g,'""')}"`,`"${(r.tablets||'').replace(/"/g,'""')}"`].join(','));
   });
   const blob=new Blob(['\uFEFF'+csvRows.join('\n')],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),link=document.createElement('a');
-  link.href=url;link.download=`Village_Data_ANM_${new Date().toISOString().slice(0,10)}.csv`;document.body.appendChild(link);link.click();document.body.removeChild(link);URL.revokeObjectURL(url);
+  link.href=url;link.download=`Village_Data_ASHA_${new Date().toISOString().slice(0,10)}.csv`;document.body.appendChild(link);link.click();document.body.removeChild(link);URL.revokeObjectURL(url);
 }
 /* PRINT CHANGE: dropdown controls whether all or selected rows are printed */
 function printSelectedRecords(){
@@ -288,7 +305,7 @@ function printSelectedRecords(){
   window.print();renderTable();
 }
 function renderTable(){
-  const allowedIds=db.villages.map(v=>v.id); // SAME DATA for Admin and ANM
+  const allowedIds=db.villages.map(v=>v.id); // SAME DATA for Admin and ASHA
   const vFilter=document.getElementById('villageFilter').value,gFilter=document.getElementById('genderFilter').value;
   const q=document.getElementById('searchInput').value.toLowerCase();
   const minA=parseInt(document.getElementById('minAge').value),maxA=parseInt(document.getElementById('maxAge').value);
@@ -313,7 +330,7 @@ function renderTable(){
       <td class="no-print" style="text-align:center;"><input type="checkbox" ${isChecked?'checked':''} onchange="toggleRowSelect('${r.id}',this)" /></td>
       <td class="sno-cell">${i+1}</td><td>${vilName}</td><td><b>${r.family}</b></td><td><b>${r.name}</b></td><td>${r.relation||''}</td>
       <td>${r.dob}</td><td style="color:var(--primary);font-weight:bold;">${ageText}</td><td>${r.gender}</td>
-      <td>${r.mobile}</td><td><b>${formatAadhaar(r.aadhaar)}</b></td>${adminActions}</tr>`;
+      <td>${r.mobile}</td><td><b>${formatAadhaar(r.aadhaar)}</b></td><td>${r.symptoms||''}</td><td>${r.tablets||''}</td>${adminActions}</tr>`;
   }).join('');
   updateSelectionUI();
 }
@@ -326,10 +343,12 @@ function openPersonModal(id=null){
     document.getElementById('pFamily').value=r.family;document.getElementById('pName').value=r.name;
     document.getElementById('pRelation').value=r.relation||'';document.getElementById('pDob').value=r.dob;document.getElementById('pGender').value=r.gender;
     document.getElementById('pMobile').value=r.mobile;document.getElementById('pAadhaar').value=r.aadhaar;
+    document.getElementById('pSymptoms').value=r.symptoms||'';document.getElementById('pTablets').value=r.tablets||'';
   }else{
     document.getElementById('personModalTitle').innerText='Add Person';document.getElementById('editId').value='';
     document.getElementById('pFamily').value='FAM-';document.getElementById('pName').value='';document.getElementById('pRelation').value='';
     document.getElementById('pDob').value='1995-01-01';document.getElementById('pMobile').value='';document.getElementById('pAadhaar').value='';
+    document.getElementById('pSymptoms').value='';document.getElementById('pTablets').value='';
   }
   previewAge();document.getElementById('personModal').classList.remove('hidden');
 }
@@ -338,7 +357,7 @@ function savePerson(){
   if(currentUser?.role!=='ADMIN')return;
   const id=document.getElementById('editId').value,aadhaar=document.getElementById('pAadhaar').value.replace(/\D/g,''),mobile=document.getElementById('pMobile').value.replace(/\D/g,'');
   if(aadhaar.length!==12||mobile.length!==10){alert('Please enter valid 10-digit Mobile and 12-digit Aadhaar.');return;}
-  const obj={id:id||'R'+Date.now(),villageId:document.getElementById('pVillage').value,family:document.getElementById('pFamily').value.toUpperCase(),name:document.getElementById('pName').value.trim(),relation:document.getElementById('pRelation').value.trim(),dob:document.getElementById('pDob').value,gender:document.getElementById('pGender').value,mobile,aadhaar};
+  const obj={id:id||'R'+Date.now(),villageId:document.getElementById('pVillage').value,family:document.getElementById('pFamily').value.toUpperCase(),name:document.getElementById('pName').value.trim(),relation:document.getElementById('pRelation').value.trim(),dob:document.getElementById('pDob').value,gender:document.getElementById('pGender').value,mobile,aadhaar,symptoms:document.getElementById('pSymptoms').value.trim(),tablets:document.getElementById('pTablets').value.trim()};
   if(id){const idx=db.records.findIndex(x=>x.id===id);db.records[idx]=obj;}else db.records.push(obj);
   saveDb();closeModal('personModal');renderTable();
 }
@@ -358,7 +377,7 @@ function renderAdminPanel(){
   document.getElementById('vilCheckboxes').innerHTML=assignList.map(v=>`
     <label style="display:inline-block;margin-right:10px;margin-bottom:4px;font-size:.85rem;">
     <input type="checkbox" ${selectedAssignVillages.has(v.id)?'checked':''} onchange="toggleAssignVil('${v.id}',this)" style="width:auto;" /> ${v.nameEn}</label>`).join('');
-  document.getElementById('usersList').innerHTML='<b>ANM Users List:</b><br/>'+db.users.map(u=>`
+  document.getElementById('usersList').innerHTML='<b>ASHA Users List:</b><br/>'+db.users.map(u=>`
     <div style="padding:4px 0;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center;">
     <span><b>${u.id}</b> (${u.name}) | Villages: ${u.villages.length}</span>
     <button class="btn btn-outline" style="padding:2px 7px;font-size:.76rem;" onclick="loadUserToEdit('${u.id}')">Edit</button></div>`).join('');
@@ -429,7 +448,11 @@ async function fetchCloudData() {
   if (vRes.error) throw vRes.error;
   if (rRes.error) throw rRes.error;
   db.villages = (vRes.data || []).map(v => ({id:v.id, nameEn:v.name_en, nameTe:v.name_te || v.name_en}));
-  db.records = (rRes.data || []).map(r => ({id:r.id, villageId:r.village_id, family:r.family || '', name:r.name || '', relation:r.relation || '', dob:r.dob || '', gender:r.gender || '', mobile:r.mobile || '', aadhaar:r.aadhaar || ''}));
+  db.records = (rRes.data || []).map(r => ({
+    id:r.id, villageId:r.village_id, family:r.family || '', name:r.name || '', relation:r.relation || '',
+    dob:r.dob || '', gender:r.gender || '', mobile:r.mobile || '', aadhaar:r.aadhaar || '',
+    symptoms:r.health_symptoms ?? r.symptoms ?? '', tablets:r.tablet_names ?? r.tablets ?? ''
+  }));
   saveDb();
   initDashboard();
 }
@@ -448,7 +471,11 @@ async function maybeMigrateLocalData() {
     if (e) throw e;
   }
   if (local.records?.length) {
-    const rows = local.records.map(r => ({id:String(r.id), village_id:String(r.villageId || r.village_id), family:r.family || '', name:r.name || '', relation:r.relation || '', dob:r.dob || null, gender:r.gender || '', mobile:r.mobile || '', aadhaar:r.aadhaar || ''}));
+    const rows = local.records.map(r => ({
+      id:String(r.id), village_id:String(r.villageId || r.village_id), family:r.family || '', name:r.name || '',
+      relation:r.relation || '', dob:r.dob || null, gender:r.gender || '', mobile:r.mobile || '', aadhaar:r.aadhaar || '',
+      health_symptoms:r.symptoms || '', tablet_names:r.tablets || ''
+    }));
     const {error:e} = await cloud.from('records').upsert(rows);
     if (e) throw e;
   }
@@ -470,19 +497,20 @@ async function handleLogin() {
     if (error) throw error;
     const uid = data.user.id;
     const {data:profile, error:profileError} = await cloud.from('profiles').select('id,login_id,full_name,role,active').eq('id', uid).single();
-    if (profileError) throw new Error('Profile not found. profiles tableలో ఈ Auth UIDకి ADMIN/ANM role నమోదు చేయండి. ' + profileError.message);
+    if (profileError) throw new Error('Profile not found. profiles tableలో ఈ Auth UIDకి ADMIN/ASHA role నమోదు చేయండి. ' + profileError.message);
     if (!profile.active) throw new Error('ఈ account inactiveలో ఉంది. Adminను సంప్రదించండి.');
-    if (!['ADMIN','ANM'].includes(profile.role)) throw new Error('Invalid account role.');
+    if (!['ADMIN','ANM','ASHA'].includes(profile.role)) throw new Error('Invalid account role.');
+    const displayRole = profile.role === 'ANM' ? 'ASHA' : profile.role;
     currentUser = {id:uid, email, role:profile.role, name:profile.full_name || profile.login_id};
     document.getElementById('loginScreen').classList.add('hidden');
     document.getElementById('appScreen').classList.remove('hidden');
-    document.getElementById('roleBadge').innerText = `Role: ${profile.role} | ${currentUser.name} | Online`;
+    document.getElementById('roleBadge').innerText = `Role: ${displayRole} | ${currentUser.name} | Online`;
     document.querySelectorAll('.admin-only').forEach(el => { el.style.display = profile.role === 'ADMIN' ? '' : 'none'; });
-    // Local ANM password/user editor is intentionally not used; Auth accounts are managed in Supabase.
+    // Local ASHA password/user editor is intentionally not used; Auth accounts are managed in Supabase.
     ['newAnmId','newAnmPass','newAnmName','searchVilAssign','vilCheckboxes','usersList'].forEach(id => { const el=document.getElementById(id); if(el) el.style.display='none'; });
-    const secondHeading = [...document.querySelectorAll('#adminModal h4')].find(x => x.textContent.includes('ANM Accounts'));
+    const secondHeading = [...document.querySelectorAll('#adminModal h4')].find(x => x.textContent.includes('ASHA Accounts'));
     if (secondHeading) secondHeading.style.display='none';
-    const saveAnm = [...document.querySelectorAll('#adminModal button')].find(x => x.textContent.includes('Save / Update ANM User'));
+    const saveAnm = [...document.querySelectorAll('#adminModal button')].find(x => x.textContent.includes('Save / Update ASHA User'));
     if (saveAnm) saveAnm.style.display='none';
     errBox.innerText = '';
     await maybeMigrateLocalData();
@@ -509,7 +537,13 @@ async function savePerson() {
   const mobile=document.getElementById('pMobile').value.replace(/\D/g,'');
   const name=document.getElementById('pName').value.trim();
   if (!name || aadhaar.length!==12 || mobile.length!==10) { alert('పేరు, 10-digit Mobile, 12-digit Aadhaar సరిగా నమోదు చేయండి.'); return; }
-  const row={id, village_id:document.getElementById('pVillage').value, family:document.getElementById('pFamily').value.toUpperCase(), name, relation:document.getElementById('pRelation').value.trim(), dob:document.getElementById('pDob').value || null, gender:document.getElementById('pGender').value, mobile, aadhaar};
+  const row={
+    id, village_id:document.getElementById('pVillage').value, family:document.getElementById('pFamily').value.toUpperCase(),
+    name, relation:document.getElementById('pRelation').value.trim(), dob:document.getElementById('pDob').value || null,
+    gender:document.getElementById('pGender').value, mobile, aadhaar,
+    health_symptoms:document.getElementById('pSymptoms').value.trim(),
+    tablet_names:document.getElementById('pTablets').value.trim()
+  };
   try {
     const {error}=await cloud.from('records').upsert(row); if(error) throw error;
     await fetchCloudData(); closeModal('personModal');
@@ -561,7 +595,11 @@ async function importFromExcel(event) {
       if(!v) { v={id:'V'+Date.now()+'_'+i,nameEn:vn,nameTe:vn}; db.villages.push(v); villageRows.push({id:v.id,name_en:v.nameEn,name_te:v.nameTe}); }
       const relIdx=hasRelation?4:-1, dobIdx=hasRelation?5:4, genderIdx=hasRelation?7:6, mobileIdx=hasRelation?8:7, aadhaarIdx=hasRelation?9:8;
       const aad=cols[aadhaarIdx].replace(/\D/g,''), mob=cols[mobileIdx].replace(/\D/g,'');
-      if(aad.length===12 && mob.length===10) recordRows.push({id:'R'+Date.now()+'_'+i,village_id:v.id,family:cols[2],name:cols[3],relation:relIdx>=0?cols[relIdx]:'',dob:cols[dobIdx]||null,gender:cols[genderIdx],mobile:mob,aadhaar:aad});
+      if(aad.length===12 && mob.length===10) recordRows.push({
+        id:'R'+Date.now()+'_'+i,village_id:v.id,family:cols[2],name:cols[3],relation:relIdx>=0?cols[relIdx]:'',
+        dob:cols[dobIdx]||null,gender:cols[genderIdx],mobile:mob,aadhaar:aad,
+        health_symptoms:cols[10]||'',tablet_names:cols[11]||''
+      });
     }
     if(villageRows.length) { const {error}=await cloud.from('villages').upsert(villageRows); if(error) throw error; }
     if(recordRows.length) { const {error}=await cloud.from('records').upsert(recordRows); if(error) throw error; }
