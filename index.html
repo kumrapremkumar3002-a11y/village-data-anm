@@ -240,6 +240,13 @@
     <input type="text" id="newVilTe" placeholder="గ్రామం పేరు (తెలుగు)" style="flex:1;margin:0;" />
     <button class="btn" onclick="saveVillage()" id="saveVilBtn">+ Add</button><button class="btn btn-outline hidden" onclick="cancelEditVillage()" id="cancelVilBtn">Cancel</button>
   </div>
+  <div id="newVilTypeWrap" style="margin-top:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+    <label style="font-size:.86rem;font-weight:600;color:var(--primary);margin:0;">Village Type (కొత్త గ్రామానికి):</label>
+    <select id="newVilType" style="width:auto;margin:0;padding:6px 10px;flex:1;min-width:190px;">
+      <option value="temporary">Temporary (Delete Option ఉంటుంది)</option>
+      <option value="permanent">Permanent (Delete Option ఉండదు)</option>
+    </select>
+  </div>
   <label style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:.86rem;font-weight:600;color:var(--primary);">
     <input type="checkbox" id="newVilHasCat" checked /> Enable Category Column (ST, SC, BC, OC) for this Village
   </label>
@@ -280,6 +287,15 @@ let selectedAssignVillages = new Set();
 let currentFilteredRecords = [];
 let welcomeTimer = null;
 
+function isBaseProtectedVillage(v){
+  if(!v)return false;
+  const en=(v.nameEn||'').trim().toLowerCase();
+  return en==='aliguda' || en==='jamguda';
+}
+function isProtectedVillage(v){
+  return isBaseProtectedVillage(v) || Boolean(v&&v.isPermanent);
+}
+
 function showWelcomeMessage(subText){
   const toast=document.getElementById('welcomeToast');
   document.getElementById('welcomeSub').innerText=subText||'';
@@ -299,7 +315,7 @@ const i18n = {
 };
 
 let db = JSON.parse(localStorage.getItem('anm_web_db_v2')) || {
-  villages:[{id:'V1',nameEn:'Jainoor',nameTe:'జైనూర్',hasCategory:false},{id:'V2',nameEn:'Sirpur',nameTe:'సిర్పూర్',hasCategory:false}],
+  villages:[{id:'V1',nameEn:'Jainoor',nameTe:'జైనూర్',hasCategory:false,isPermanent:false},{id:'V2',nameEn:'Sirpur',nameTe:'సిర్పూర్',hasCategory:false,isPermanent:false}],
   users:[{id:'ADMIN2@123',pass:'ADMIN2@123',name:'ASHA Field Staff',villages:['V1','V2'],active:true}],
   records:[
     {id:'R1',villageId:'V1',family:'FAM-101',name:'Ramesh Kumar',relation:'S/o Mohan Kumar',dob:'1988-05-14',gender:'Male',category:'',mobile:'9876543210',aadhaar:'451289562314',symptoms:'',tablets:''},
@@ -434,7 +450,7 @@ function importFromExcel(event){
     for(let i=1;i<lines.length;i++){
       const cols=parseCsvLine(lines[i]);if(cols.length<9)continue;
       const vilName=cols[1];let vilObj=db.villages.find(v=>v.nameEn.toLowerCase()===vilName.toLowerCase()||v.nameTe===vilName);
-      if(!vilObj){vilObj={id:'V'+Date.now()+'_'+i,nameEn:vilName,nameTe:vilName,hasCategory:catIdx>=0};db.villages.push(vilObj);}
+      if(!vilObj){vilObj={id:'V'+Date.now()+'_'+i,nameEn:vilName,nameTe:vilName,hasCategory:catIdx>=0,isPermanent:false};db.villages.push(vilObj);}
       const hasCat=catIdx>=0;
       const hasRelation=cols.length>=(hasCat?11:10);
       const mobIdx=hasCat?(hasRelation?9:8):(hasRelation?8:7);
@@ -581,11 +597,13 @@ function closeModal(id){document.getElementById(id).classList.add('hidden');}
 function renderAdminPanel(){
   const qVil=(document.getElementById('searchVilAdmin')?.value||'').toLowerCase();
   const filteredVils=db.villages.filter(v=>v.nameEn.toLowerCase().includes(qVil)||v.nameTe.toLowerCase().includes(qVil));
-  document.getElementById('adminVillagesList').innerHTML=filteredVils.length===0?'<small style="color:#777;">No villages found.</small>':filteredVils.map((v,idx)=>`
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 4px;border-bottom:1px solid #eee;font-size:.86rem;">
-      <span><b>${idx+1}.</b> ${v.nameEn} (${v.nameTe}) ${v.hasCategory?'<small style="color:#1b5e20;font-weight:700;">[ST/SC/BC/OC]</small>':''}</span><div style="display:flex;gap:5px;">
+  document.getElementById('adminVillagesList').innerHTML=filteredVils.length===0?'<small style="color:#777;">No villages found.</small>':filteredVils.map((v,idx)=>{
+    const typeTag=isBaseProtectedVillage(v)?'':(v.isPermanent?'<small style="color:#b71c1c;font-weight:700;">[Permanent]</small>':'<small style="color:#555;">[Temporary]</small>');
+    return `<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 4px;border-bottom:1px solid #eee;font-size:.86rem;">
+      <span><b>${idx+1}.</b> ${v.nameEn} (${v.nameTe}) ${v.hasCategory?'<small style="color:#1b5e20;font-weight:700;">[ST/SC/BC/OC]</small>':''} ${typeTag}</span><div style="display:flex;gap:5px;">
       <button class="btn btn-outline" style="padding:3px 8px;font-size:.78rem;" onclick="editVillage('${v.id}')">Edit</button>
-      <button class="btn btn-danger" style="padding:3px 8px;font-size:.78rem;" onclick="deleteVillage('${v.id}')">Del</button></div></div>`).join('');
+      ${isProtectedVillage(v)?'':`<button class="btn btn-danger" style="padding:3px 8px;font-size:.78rem;" onclick="deleteVillage('${v.id}')">Del</button>`}</div></div>`;
+  }).join('');
   const qAssign=(document.getElementById('searchVilAssign')?.value||'').toLowerCase();
   const assignList=db.villages.filter(v=>v.nameEn.toLowerCase().includes(qAssign)||v.nameTe.toLowerCase().includes(qAssign));
   document.getElementById('vilCheckboxes').innerHTML=assignList.map(v=>`
@@ -611,10 +629,12 @@ function saveVillage(){
   if(currentUser?.role!=='ADMIN')return;
   const editId=document.getElementById('editVilId').value,en=document.getElementById('newVilEn').value.trim(),te=document.getElementById('newVilTe').value.trim()||en;
   const hasCat=document.getElementById('newVilHasCat').checked;
+  const existingVil=editId?db.villages.find(v=>v.id===editId):null;
+  const isPerm=isBaseProtectedVillage(existingVil)?false:(document.getElementById('newVilType').value==='permanent');
   if(!en)return;
   const vilId=editId||'V'+Date.now();
-  if(editId){const idx=db.villages.findIndex(v=>v.id===editId);if(idx>-1)db.villages[idx]={id:editId,nameEn:en,nameTe:te,hasCategory:hasCat};}
-  else db.villages.push({id:vilId,nameEn:en,nameTe:te,hasCategory:hasCat});
+  if(editId){const idx=db.villages.findIndex(v=>v.id===editId);if(idx>-1)db.villages[idx]={id:editId,nameEn:en,nameTe:te,hasCategory:hasCat,isPermanent:isPerm};}
+  else db.villages.push({id:vilId,nameEn:en,nameTe:te,hasCategory:hasCat,isPermanent:isPerm});
   const uId=document.getElementById('newVilUserId').value.trim(),uPass=document.getElementById('newVilUserPass').value.trim(),uName=document.getElementById('newVilUserName').value.trim()||en+' ASHA';
   if(uId&&uPass){
     const existingIdx=db.users.findIndex(u=>u.id===uId);
@@ -626,24 +646,35 @@ function saveVillage(){
 function bulkAddVillages(){
   if(currentUser?.role!=='ADMIN')return;
   const hasCat=document.getElementById('newVilHasCat').checked;
+  const isPerm=document.getElementById('newVilType').value==='permanent';
   const names=document.getElementById('bulkVillagesText').value.split(/[\n,]+/).map(s=>s.trim()).filter(Boolean);if(!names.length)return;
-  let added=0;names.forEach((name,idx)=>{if(!db.villages.some(v=>v.nameEn.toLowerCase()===name.toLowerCase())){db.villages.push({id:'V'+Date.now()+'_'+idx,nameEn:name,nameTe:name,hasCategory:hasCat});added++;}});
+  let added=0;names.forEach((name,idx)=>{if(!db.villages.some(v=>v.nameEn.toLowerCase()===name.toLowerCase())){db.villages.push({id:'V'+Date.now()+'_'+idx,nameEn:name,nameTe:name,hasCategory:hasCat,isPermanent:isPerm});added++;}});
   saveDb();document.getElementById('bulkVillagesText').value='';renderAdminPanel();initDashboard();alert(`${added} new villages added.`);
 }
 function editVillage(id){
   if(currentUser?.role!=='ADMIN')return;const v=db.villages.find(x=>x.id===id);if(!v)return;
   document.getElementById('editVilId').value=v.id;document.getElementById('newVilEn').value=v.nameEn;document.getElementById('newVilTe').value=v.nameTe;
   document.getElementById('newVilHasCat').checked=Boolean(v.hasCategory);
+  if(isBaseProtectedVillage(v)){
+    document.getElementById('newVilTypeWrap').classList.add('hidden');
+  }else{
+    document.getElementById('newVilTypeWrap').classList.remove('hidden');
+    document.getElementById('newVilType').value=v.isPermanent?'permanent':'temporary';
+  }
   document.getElementById('vilFormTitle').innerText='Edit Village';document.getElementById('saveVilBtn').innerText='Update';document.getElementById('cancelVilBtn').classList.remove('hidden');
 }
 function cancelEditVillage(){
   document.getElementById('editVilId').value='';document.getElementById('newVilEn').value='';document.getElementById('newVilTe').value='';
   document.getElementById('newVilHasCat').checked=true;
+  document.getElementById('newVilTypeWrap').classList.remove('hidden');
+  document.getElementById('newVilType').value='temporary';
   document.getElementById('newVilUserId').value='';document.getElementById('newVilUserPass').value='';document.getElementById('newVilUserName').value='';
   document.getElementById('vilFormTitle').innerText='1. Add or Edit Village';document.getElementById('saveVilBtn').innerText='+ Add';document.getElementById('cancelVilBtn').classList.add('hidden');
 }
 function deleteVillage(id){
   if(currentUser?.role!=='ADMIN')return;
+  const targetVil=db.villages.find(v=>v.id===id);
+  if(isProtectedVillage(targetVil)){alert('ఈ గ్రామం Permanent/Protected లో ఉంది, Delete చేయలేరు.');return;}
   const hasRecords=db.records.some(r=>r.villageId===id),msg=hasRecords?'ఈ గ్రామంలో జనాభా రికార్డులు ఉన్నాయి. అయినా గ్రామాన్ని తొలగించాలా?':'ఈ గ్రామాన్ని తొలగించాలా (Delete Village)?';
   if(!confirm(msg))return;db.villages=db.villages.filter(v=>v.id!==id);saveDb();renderAdminPanel();initDashboard();
 }
@@ -685,7 +716,7 @@ async function fetchCloudData() {
   if (vRes.error) throw vRes.error;
   if (rRes.error) throw rRes.error;
   db.villages = (vRes.data || []).map(v => ({
-    id:v.id, nameEn:v.name_en, nameTe:v.name_te || v.name_en, hasCategory:Boolean(v.has_category)
+    id:v.id, nameEn:v.name_en, nameTe:v.name_te || v.name_en, hasCategory:Boolean(v.has_category), isPermanent:Boolean(v.is_permanent)
   }));
   db.records = (rRes.data || []).map(r => ({
     id:r.id, villageId:r.village_id, family:r.family || '', name:r.name || '', relation:r.relation || '',
@@ -851,15 +882,19 @@ async function saveVillage() {
   const en=document.getElementById('newVilEn').value.trim();
   const te=document.getElementById('newVilTe').value.trim() || en;
   const hasCat=document.getElementById('newVilHasCat').checked;
+  const existingVil=editId?db.villages.find(v=>v.id===editId):null;
+  const isPerm=isBaseProtectedVillage(existingVil)?false:(document.getElementById('newVilType').value==='permanent');
   if(!en) return;
   const vilId=editId || 'V'+Date.now();
-  const row={id:vilId, name_en:en, name_te:te, has_category:hasCat};
+  const row={id:vilId, name_en:en, name_te:te, has_category:hasCat, is_permanent:isPerm};
   try {
     let {error}=await cloud.from('villages').upsert(row);
-    if (error && String(error.message).includes('has_category')) {
+    if (error && (String(error.message).includes('has_category') || String(error.message).includes('is_permanent'))) {
       delete row.has_category;
+      delete row.is_permanent;
       const retry = await cloud.from('villages').upsert(row);
       if (retry.error) throw retry.error;
+      alert('గ్రామం save అయింది, కానీ Permanent/Temporary కోసం Supabase లో is_permanent SQL run చేయండి.');
     } else if(error) throw error;
 
     await fetchCloudData();
@@ -877,13 +912,14 @@ async function saveVillage() {
 async function bulkAddVillages() {
   if(currentUser?.role!=='ADMIN') return;
   const hasCat=document.getElementById('newVilHasCat').checked;
+  const isPerm=document.getElementById('newVilType').value==='permanent';
   const names=document.getElementById('bulkVillagesText').value.split(/[\n,]+/).map(x=>x.trim()).filter(Boolean);
-  const rows=names.filter(n=>!db.villages.some(v=>v.nameEn.toLowerCase()===n.toLowerCase())).map((n,i)=>({id:'V'+Date.now()+'_'+i,name_en:n,name_te:n,has_category:hasCat}));
+  const rows=names.filter(n=>!db.villages.some(v=>v.nameEn.toLowerCase()===n.toLowerCase())).map((n,i)=>({id:'V'+Date.now()+'_'+i,name_en:n,name_te:n,has_category:hasCat,is_permanent:isPerm}));
   if(!rows.length) { alert('కొత్త గ్రామాల పేర్లు లేవు.'); return; }
   try {
     let {error}=await cloud.from('villages').insert(rows);
-    if (error && String(error.message).includes('has_category')) {
-      rows.forEach(r => delete r.has_category);
+    if (error && (String(error.message).includes('has_category') || String(error.message).includes('is_permanent'))) {
+      rows.forEach(r => { delete r.has_category; delete r.is_permanent; });
       const retry = await cloud.from('villages').insert(rows);
       if (retry.error) throw retry.error;
     } else if(error) throw error;
@@ -892,6 +928,8 @@ async function bulkAddVillages() {
 }
 async function deleteVillage(id) {
   if(currentUser?.role!=='ADMIN') return;
+  const targetVil=db.villages.find(v=>v.id===id);
+  if(isProtectedVillage(targetVil)){ alert('ఈ గ్రామం Permanent/Protected లో ఉంది, Delete చేయలేరు.'); return; }
   if(db.records.some(r=>r.villageId===id)) { alert('ఈ గ్రామంలో records ఉన్నాయి. ముందుగా ఆ recordsను వేరే గ్రామానికి మార్చండి లేదా తొలగించండి.'); return; }
   if(!confirm('ఈ గ్రామాన్ని తొలగించాలా?')) return;
   try { const {error}=await cloud.from('villages').delete().eq('id',id); if(error) throw error; await fetchCloudData(); renderAdminPanel(); }
@@ -900,11 +938,13 @@ async function deleteVillage(id) {
 function renderAdminPanel() {
   const qVil=(document.getElementById('searchVilAdmin')?.value||'').toLowerCase();
   const filteredVils=db.villages.filter(v=>v.nameEn.toLowerCase().includes(qVil)||v.nameTe.toLowerCase().includes(qVil));
-  document.getElementById('adminVillagesList').innerHTML=filteredVils.length===0?'<small style="color:#777;">No villages found.</small>':filteredVils.map((v,idx)=>`
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 4px;border-bottom:1px solid #eee;font-size:.86rem;">
-      <span><b>${idx+1}.</b> ${v.nameEn} (${v.nameTe}) ${v.hasCategory?'<small style="color:#1b5e20;font-weight:700;">[ST/SC/BC/OC]</small>':''}</span><div style="display:flex;gap:5px;">
+  document.getElementById('adminVillagesList').innerHTML=filteredVils.length===0?'<small style="color:#777;">No villages found.</small>':filteredVils.map((v,idx)=>{
+    const typeTag=isBaseProtectedVillage(v)?'':(v.isPermanent?'<small style="color:#b71c1c;font-weight:700;">[Permanent]</small>':'<small style="color:#555;">[Temporary]</small>');
+    return `<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 4px;border-bottom:1px solid #eee;font-size:.86rem;">
+      <span><b>${idx+1}.</b> ${v.nameEn} (${v.nameTe}) ${v.hasCategory?'<small style="color:#1b5e20;font-weight:700;">[ST/SC/BC/OC]</small>':''} ${typeTag}</span><div style="display:flex;gap:5px;">
       <button class="btn btn-outline" style="padding:3px 8px;font-size:.78rem;" onclick="editVillage('${v.id}')">Edit</button>
-      <button class="btn btn-danger" style="padding:3px 8px;font-size:.78rem;" onclick="deleteVillage('${v.id}')">Del</button></div></div>`).join('');
+      ${isProtectedVillage(v)?'':`<button class="btn btn-danger" style="padding:3px 8px;font-size:.78rem;" onclick="deleteVillage('${v.id}')">Del</button>`}</div></div>`;
+  }).join('');
   const qAssign=(document.getElementById('searchVilAssign')?.value||'').toLowerCase();
   const assignList=db.villages.filter(v=>v.nameEn.toLowerCase().includes(qAssign)||v.nameTe.toLowerCase().includes(qAssign));
   document.getElementById('vilCheckboxes').innerHTML=assignList.map(v=>`
@@ -982,7 +1022,7 @@ async function importFromExcel(event) {
       const hasCat=catIdx>=0;
       const hasRelation=cols.length>=(hasCat?11:10);
       const vn=cols[1]; let v=db.villages.find(x=>x.nameEn.toLowerCase()===vn.toLowerCase() || x.nameTe===vn);
-      if(!v) { v={id:'V'+Date.now()+'_'+i,nameEn:vn,nameTe:vn,hasCategory:hasCat}; db.villages.push(v); villageRows.push({id:v.id,name_en:v.nameEn,name_te:v.nameTe,has_category:hasCat}); }
+      if(!v) { v={id:'V'+Date.now()+'_'+i,nameEn:vn,nameTe:vn,hasCategory:hasCat,isPermanent:false}; db.villages.push(v); villageRows.push({id:v.id,name_en:v.nameEn,name_te:v.nameTe,has_category:hasCat,is_permanent:false}); }
       const relIdx=hasRelation?4:-1, dobIdx=hasRelation?5:4, genderIdx=hasRelation?7:6;
       const mobileIdx=hasCat?(hasRelation?9:8):(hasRelation?8:7), aadhaarIdx=mobileIdx+1;
       const aad=(cols[aadhaarIdx]||'').replace(/\D/g,''), mob=(cols[mobileIdx]||'').replace(/\D/g,'');
@@ -998,8 +1038,8 @@ async function importFromExcel(event) {
     }
     if(villageRows.length) {
       let {error}=await cloud.from('villages').upsert(villageRows);
-      if(error && String(error.message).includes('has_category')) {
-        villageRows.forEach(r=>delete r.has_category);
+      if(error && (String(error.message).includes('has_category') || String(error.message).includes('is_permanent'))) {
+        villageRows.forEach(r=>{ delete r.has_category; delete r.is_permanent; });
         const retry=await cloud.from('villages').upsert(villageRows);
         if(retry.error) throw retry.error;
       } else if(error) throw error;
