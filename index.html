@@ -259,15 +259,15 @@
   <input type="text" id="searchVilAdmin" oninput="renderAdminPanel()" placeholder="🔍 Search Village to Edit or Delete..." style="margin-top:10px;margin-bottom:6px;" />
   <div id="adminVillagesList" style="max-height:180px;overflow-y:auto;border:1px solid #bbb;border-radius:6px;padding:6px;margin-bottom:12px;"></div>
   <hr />
-  <h4 style="margin:6px 0;">2. ASHA Accounts (Direct Create / Edit User ID & Password)</h4>
-  <p style="font-size:.82rem;color:#555;margin:4px 0 8px;">ఇక్కడ నుండే నేరుగా కొత్త User ID, Password క్రియేట్ చేయవచ్చు లేదా వారికి కావలసిన గ్రామాలు కేటాయించవచ్చు.</p>
+  <h4 style="margin:6px 0;">2. ASHA Accounts (Direct Create / Edit / Delete User ID)</h4>
+  <p style="font-size:.82rem;color:#555;margin:4px 0 8px;">ఇక్కడ నుండే నేరుగా కొత్త User ID, Password క్రియేట్ చేయవచ్చు, గ్రామాలు కేటాయించవచ్చు లేదా వద్దనుకున్న యూజర్‌ను Del నొక్కి తీసేయవచ్చు.</p>
   <input type="text" id="newAnmId" placeholder="ASHA User ID (e.g., Jandaguda@ASHA or jandaguda@asha.com)" style="margin-bottom:6px;" />
   <input type="text" id="newAnmPass" placeholder="Password (min 6 chars; leave blank to keep existing password)" style="margin-bottom:6px;" />
   <input type="text" id="newAnmName" placeholder="ASHA Staff Name" style="margin-bottom:6px;" />
   <input type="text" id="searchVilAssign" oninput="renderAdminPanel()" placeholder="🔍 Filter villages to assign..." style="margin-bottom:6px;" />
   <div id="vilCheckboxes" style="max-height:110px;overflow-y:auto;border:1px solid #ddd;border-radius:6px;padding:6px;margin-bottom:8px;"></div>
   <button class="btn" onclick="saveAnmUser()">Save / Update ASHA User</button>
-  <div id="usersList" style="margin-top:10px;font-size:.85rem;max-height:140px;overflow-y:auto;"></div>
+  <div id="usersList" style="margin-top:10px;font-size:.85rem;max-height:150px;overflow-y:auto;"></div>
   <div style="text-align:right;margin-top:14px;"><button class="btn btn-outline" onclick="closeModal('adminModal')">Close</button></div>
 </div></div>
 
@@ -591,10 +591,20 @@ function renderAdminPanel(){
   document.getElementById('vilCheckboxes').innerHTML=assignList.map(v=>`
     <label style="display:inline-block;margin-right:10px;margin-bottom:4px;font-size:.85rem;">
     <input type="checkbox" ${selectedAssignVillages.has(v.id)?'checked':''} onchange="toggleAssignVil('${v.id}',this)" style="width:auto;" /> ${v.nameEn}</label>`).join('');
-  document.getElementById('usersList').innerHTML='<b>ASHA Users List:</b><br/>'+db.users.map(u=>`
-    <div style="padding:4px 0;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center;">
-    <span><b>${u.id}</b> (${u.name}) | Villages: ${Array.isArray(u.villages)?u.villages.map(id=>db.villages.find(v=>v.id===id)?.nameEn||id).join(', '):'Existing (Default)'}</span>
-    <button class="btn btn-outline" style="padding:2px 7px;font-size:.76rem;" onclick="loadUserToEdit('${u.id}')">Edit</button></div>`).join('');
+  document.getElementById('usersList').innerHTML='<b>ASHA Users List:</b><br/>'+db.users.map(u=>{
+    const vNames=Array.isArray(u.villages)&&u.villages.length?(u.villages.map(id=>db.villages.find(v=>v.id===id)?.nameEn).filter(Boolean).join(', ')||'Deleted Village (Del User)'):'Existing (Default)';
+    return `<div style="padding:4px 0;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center;gap:6px;">
+      <span><b>${u.id}</b> (${u.name}) | Villages: ${vNames}</span>
+      <div style="display:flex;gap:4px;flex-shrink:0;">
+        <button class="btn btn-outline" style="padding:2px 7px;font-size:.76rem;" onclick="loadUserToEdit('${u.id}')">Edit</button>
+        <button class="btn btn-danger" style="padding:2px 7px;font-size:.76rem;" onclick="deleteAnmUser('${u.id}','${u.id}')">Del</button>
+      </div></div>`;
+  }).join('');
+}
+function deleteAnmUser(uid,disp){
+  if(currentUser?.role!=='ADMIN')return;
+  if(!confirm(`ASHA User "${disp}" ను తొలగించాలా?`))return;
+  db.users=db.users.filter(u=>u.id!==uid);saveDb();renderAdminPanel();
 }
 function toggleAssignVil(id,box){if(box.checked)selectedAssignVillages.add(id);else selectedAssignVillages.delete(id);}
 function saveVillage(){
@@ -660,6 +670,7 @@ const cloud = window.supabase.createClient(SB_URL, SB_KEY);
 let cloudChannel = null;
 let cloudProfiles = [];
 let isSavingPerson = false;
+let isCloudMode = false;
 
 function showCloudError(err, prefix='') {
   console.error(prefix, err);
@@ -683,7 +694,7 @@ async function fetchCloudData() {
   }));
   if (currentUser?.role === 'ADMIN') {
     const pRes = await cloud.from('profiles').select('*').neq('role', 'ADMIN');
-    if (!pRes.error && pRes.data) cloudProfiles = pRes.data;
+    if (!pRes.error) cloudProfiles = pRes.data || [];
   }
   saveDb();
   initDashboard();
@@ -733,6 +744,7 @@ async function handleLogin() {
     if (profileError) throw new Error('Profile not found. ' + profileError.message);
     if (!profile.active) throw new Error('ఈ account inactiveలో ఉంది. Adminను సంప్రదించండి.');
     if (!['ADMIN','ANM','ASHA'].includes(profile.role)) throw new Error('Invalid account role.');
+    isCloudMode = true;
     const displayRole = profile.role === 'ANM' ? 'ASHA' : profile.role;
     const assignedVils = Array.isArray(profile.assigned_villages) ? profile.assigned_villages : (Array.isArray(profile.villages) ? profile.villages : null);
     currentUser = {
@@ -753,12 +765,13 @@ async function handleLogin() {
     errBox.innerText = e.message || 'Login failed';
     try { await cloud.auth.signOut(); } catch(_) {}
     currentUser = null;
+    isCloudMode = false;
   }
 }
 async function logout() {
   if (cloudChannel) { await cloud.removeChannel(cloudChannel); cloudChannel=null; }
   await cloud.auth.signOut();
-  currentUser=null; selectedIds.clear(); cloudProfiles=[];
+  currentUser=null; selectedIds.clear(); cloudProfiles=[]; isCloudMode=false;
   document.getElementById('appScreen').classList.add('hidden');
   document.getElementById('loginScreen').classList.remove('hidden');
   document.getElementById('loginErr').innerText='';
@@ -897,11 +910,22 @@ function renderAdminPanel() {
   document.getElementById('vilCheckboxes').innerHTML=assignList.map(v=>`
     <label style="display:inline-block;margin-right:10px;margin-bottom:4px;font-size:.85rem;">
     <input type="checkbox" ${selectedAssignVillages.has(v.id)?'checked':''} onchange="toggleAssignVil('${v.id}',this)" style="width:auto;" /> ${v.nameEn}</label>`).join('');
-  const usersToShow = cloudProfiles.length ? cloudProfiles.map(p=>({id:p.login_id||p.id, disp:displayLoginId(p.login_id||p.id), name:p.full_name||p.login_id, villages:p.assigned_villages})) : db.users.map(u=>({...u,disp:u.id}));
-  document.getElementById('usersList').innerHTML='<b>ASHA Users List:</b><br/>'+usersToShow.map(u=>`
-    <div style="padding:4px 0;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center;">
-    <span><b>${u.disp}</b> (${u.name}) | Villages: ${Array.isArray(u.villages)&&u.villages.length?u.villages.map(id=>db.villages.find(v=>v.id===id)?.nameEn||id).join(', '):'Existing (Default)'}</span>
-    <button class="btn btn-outline" style="padding:2px 7px;font-size:.76rem;" onclick="loadUserToEdit('${u.id}')">Edit</button></div>`).join('');
+  const usersToShow = isCloudMode
+    ? cloudProfiles.map(p=>({uid:p.id, id:p.login_id||p.id, disp:displayLoginId(p.login_id||p.id), name:p.full_name||p.login_id, villages:p.assigned_villages}))
+    : db.users.map(u=>({uid:u.id, id:u.id, disp:u.id, name:u.name, villages:u.villages}));
+  document.getElementById('usersList').innerHTML='<b>ASHA Users List:</b><br/>'+(usersToShow.length===0?'<small style="color:#777;">No ASHA users found.</small>':usersToShow.map(u=>{
+    let vNames='Existing (Default)';
+    if(Array.isArray(u.villages)&&u.villages.length){
+      const matched=u.villages.map(id=>db.villages.find(v=>v.id===id)?.nameEn).filter(Boolean);
+      vNames=matched.length?matched.join(', '):'<span style="color:#c62828;">Deleted Village (Click Del)</span>';
+    }
+    return `<div style="padding:4px 0;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center;gap:6px;">
+      <span><b>${u.disp}</b> (${u.name}) | Villages: ${vNames}</span>
+      <div style="display:flex;gap:4px;flex-shrink:0;">
+        <button class="btn btn-outline" style="padding:2px 7px;font-size:.76rem;" onclick="loadUserToEdit('${u.id}')">Edit</button>
+        <button class="btn btn-danger" style="padding:2px 7px;font-size:.76rem;" onclick="deleteAnmUser('${u.uid}','${u.disp}')">Del</button>
+      </div></div>`;
+  }).join(''));
 }
 function loadUserToEdit(userId) {
   const p = cloudProfiles.find(x => (x.login_id||x.id) === userId);
@@ -916,6 +940,16 @@ function loadUserToEdit(userId) {
   const u=db.users.find(x=>x.id===userId);if(!u)return;
   document.getElementById('newAnmId').value=u.id;document.getElementById('newAnmPass').value=u.pass||'';document.getElementById('newAnmName').value=u.name||'';
   selectedAssignVillages=new Set(Array.isArray(u.villages)?u.villages:[]);renderAdminPanel();
+}
+async function deleteAnmUser(uid, disp) {
+  if(currentUser?.role!=='ADMIN') return;
+  if(!confirm(`ASHA User "${disp}" ను పూర్తిగా తొలగించాలా?`)) return;
+  try {
+    const {error} = await cloud.rpc('admin_delete_asha_user', { p_uid: uid });
+    if(error) throw error;
+    await fetchCloudData();
+    renderAdminPanel();
+  } catch(e) { showCloudError(e, 'ASHA User delete కాలేదు.'); }
 }
 async function saveAnmUser() {
   if(currentUser?.role!=='ADMIN') return;
