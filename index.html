@@ -33,7 +33,7 @@
     padding:26px 24px 20px;
     box-shadow:0 12px 32px rgba(0,0,0,.18);
     width:100%;
-    max-width:420px;
+    max-width:440px;
   }
   .welcome-pill {
     background:linear-gradient(135deg,#1b5e20,#2e7d32);
@@ -57,6 +57,16 @@
     font-weight:600;
   }
   .designer-credit span { color:var(--primary); font-weight:700; }
+  .otp-box {
+    background:#f4fbf5;
+    border:1px solid #c8e6c9;
+    border-radius:10px;
+    padding:12px;
+    margin-bottom:12px;
+  }
+  .otp-box h4 { margin:0 0 8px; color:var(--primary); font-size:.96rem; }
+  .qr-wrap { text-align:center; background:#fff; padding:10px; border-radius:8px; border:1px solid #ddd; margin:8px 0; }
+  .qr-wrap img { width:170px; height:170px; }
   .welcome-toast {
     position:fixed;
     top:22px;
@@ -125,7 +135,7 @@
   <small id="welcomeSub"></small>
 </div>
 
-<div id="loginScreen" class="login-wrap">
+<div id="loginScreen" class="login-wrap no-print">
   <div class="card">
     <div class="welcome-pill">Welcome To ASHA Data Entry</div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
@@ -136,7 +146,47 @@
     <label data-i18n="password">Password</label><input type="password" id="loginPass" placeholder="Enter Password" autocomplete="current-password" />
     <p id="loginErr" style="color:red;font-size:.85rem;margin:4px 0 10px;"></p>
     <button class="btn" style="width:100%;padding:10px;" onclick="handleLogin()" data-i18n="login">Login</button>
-    <div class="designer-credit">Designer: <span>K. Premkumar</span></div>
+    <div class="designer-credit">
+      <div>Designer: <span>KUMRA PREM KUMAR (JAMGUDA)</span></div>
+      <div style="margin-top:4px;">Power by <span>MESRAM GUNVANTH RAO (JAMGUDA)</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN ONLY OTP VERIFICATION SCREEN (Option 1: Google Authenticator + Option 2: Email OTP) -->
+<div id="adminOtpScreen" class="login-wrap hidden no-print">
+  <div class="card" style="max-width:480px;">
+    <div class="welcome-pill">🔐 Admin OTP Verification</div>
+    <p id="otpAdminEmailLabel" style="font-size:.86rem;color:#333;margin:0 0 10px;text-align:center;font-weight:600;"></p>
+
+    <!-- Option 1: Google Authenticator -->
+    <div class="otp-box">
+      <h4>Option 1: Google Authenticator App OTP (ఫోన్ యాప్)</h4>
+      <div id="totpSetupWrap" class="hidden">
+        <p style="font-size:.82rem;color:#444;margin:4px 0 8px;">మొదటిసారి మీ ఫోన్‌లోని <b>Google Authenticator</b> యాప్‌తో ఈ QR Code ను స్కాన్ చేయండి:</p>
+        <button class="btn btn-outline" style="width:100%;margin-bottom:8px;" onclick="startTotpSetup()" id="setupTotpBtn">📲 Show QR Code (One-time Setup)</button>
+        <div id="totpQrArea" class="hidden">
+          <div class="qr-wrap"><img id="totpQrImg" alt="Authenticator QR Code" /></div>
+          <small style="display:block;word-break:break-all;font-size:.76rem;color:#555;margin-bottom:6px;">Manual Key: <b id="totpSecretText"></b></small>
+        </div>
+      </div>
+      <div id="totpVerifyWrap">
+        <input type="text" id="totpCodeInput" maxlength="6" placeholder="Enter 6-digit Authenticator OTP" style="margin:4px 0 8px;text-align:center;font-size:1.05rem;letter-spacing:4px;font-weight:700;" />
+        <button class="btn" style="width:100%;" onclick="verifyAdminTotp()">Verify Authenticator OTP & Login</button>
+      </div>
+    </div>
+
+    <!-- Option 2: Email OTP -->
+    <div class="otp-box">
+      <h4>Option 2: Email OTP (మీ Gmail / Email కు కోడ్)</h4>
+      <button class="btn btn-outline" style="width:100%;margin-bottom:8px;" onclick="sendAdminEmailOtp()" id="sendEmailOtpBtn">📧 Send 6-Digit Email OTP</button>
+      <input type="text" id="emailOtpInput" maxlength="8" placeholder="Enter Email OTP Code" style="margin:4px 0 8px;text-align:center;font-size:1.05rem;letter-spacing:3px;font-weight:700;" />
+      <button class="btn" style="width:100%;" onclick="verifyAdminEmailOtp()">Verify Email OTP & Login</button>
+      <small style="display:block;margin-top:6px;font-size:.75rem;color:#666;">గమనిక: Email లో 6-అంకెల OTP రావడానికి Supabase Magic Link template లో <code>{{ .Token }}</code> ఉండాలి.</small>
+    </div>
+
+    <p id="otpErr" style="color:#c62828;font-size:.85rem;margin:4px 0 10px;text-align:center;font-weight:600;"></p>
+    <button class="btn btn-danger" style="width:100%;" onclick="cancelAdminOtp()">Cancel / Back to Login</button>
   </div>
 </div>
 
@@ -275,7 +325,11 @@
   <div id="vilCheckboxes" style="max-height:110px;overflow-y:auto;border:1px solid #ddd;border-radius:6px;padding:6px;margin-bottom:8px;"></div>
   <button class="btn" onclick="saveAnmUser()">Save / Update ASHA User</button>
   <div id="usersList" style="margin-top:10px;font-size:.85rem;max-height:150px;overflow-y:auto;"></div>
-  <div style="text-align:right;margin-top:14px;"><button class="btn btn-outline" onclick="closeModal('adminModal')">Close</button></div>
+  <hr />
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;">
+    <button class="btn btn-outline" onclick="resetAdminTotp()">🔐 Reset Google Authenticator</button>
+    <button class="btn btn-outline" onclick="closeModal('adminModal')">Close</button>
+  </div>
 </div></div>
 
 <script>
@@ -691,6 +745,7 @@ function saveAnmUser(){
   if(existingIdx>-1)db.users[existingIdx]={id,pass,name,villages:selected,active:true};else db.users.push({id,pass,name,villages:selected,active:true});
   saveDb();document.getElementById('newAnmId').value='';document.getElementById('newAnmPass').value='';document.getElementById('newAnmName').value='';selectedAssignVillages.clear();renderAdminPanel();
 }
+function resetAdminTotp(){ alert('Cloud login mode లో మాత్రమే పనిచేస్తుంది.'); }
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -702,6 +757,8 @@ let cloudChannel = null;
 let cloudProfiles = [];
 let isSavingPerson = false;
 let isCloudMode = false;
+let pendingAdminLogin = null;
+let activeTotpFactorId = null;
 
 function showCloudError(err, prefix='') {
   console.error(prefix, err);
@@ -761,6 +818,156 @@ async function startRealtime() {
     .on('postgres_changes', {event:'*', schema:'public', table:'records'}, async () => { try { await fetchCloudData(); } catch(e) { console.error(e); } })
     .subscribe();
 }
+async function finishLoginSession(loginData) {
+  isCloudMode = true;
+  const { uid, email, profile, displayRole } = loginData;
+  const assignedVils = Array.isArray(profile.assigned_villages) ? profile.assigned_villages : (Array.isArray(profile.villages) ? profile.villages : null);
+  currentUser = {
+    id: uid, email, role: profile.role,
+    name: profile.full_name || displayLoginId(profile.login_id),
+    villages: profile.role === 'ADMIN' ? null : assignedVils
+  };
+  pendingAdminLogin = null;
+  activeTotpFactorId = null;
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('adminOtpScreen').classList.add('hidden');
+  document.getElementById('appScreen').classList.remove('hidden');
+  document.getElementById('roleBadge').innerText = `Role: ${displayRole} | ${currentUser.name} | Online`;
+  document.querySelectorAll('.admin-only').forEach(el => { el.style.display = profile.role === 'ADMIN' ? '' : 'none'; });
+  showWelcomeMessage(`${currentUser.name} (${displayRole})`);
+  await maybeMigrateLocalData();
+  await fetchCloudData();
+  await startRealtime();
+}
+async function openAdminOtpStep(loginData) {
+  pendingAdminLogin = loginData;
+  activeTotpFactorId = null;
+  document.getElementById('otpErr').innerText = '';
+  document.getElementById('totpCodeInput').value = '';
+  document.getElementById('emailOtpInput').value = '';
+  document.getElementById('totpQrArea').classList.add('hidden');
+  document.getElementById('otpAdminEmailLabel').innerText = `Admin: ${loginData.email}`;
+  try {
+    const { data: fData } = await cloud.auth.mfa.listFactors();
+    const verifiedTotp = (fData?.totp || []).find(f => f.status === 'verified');
+    if (verifiedTotp) {
+      activeTotpFactorId = verifiedTotp.id;
+      document.getElementById('totpSetupWrap').classList.add('hidden');
+      document.getElementById('totpVerifyWrap').classList.remove('hidden');
+    } else {
+      document.getElementById('totpSetupWrap').classList.remove('hidden');
+      document.getElementById('totpVerifyWrap').classList.add('hidden');
+    }
+  } catch (e) {
+    document.getElementById('totpSetupWrap').classList.remove('hidden');
+    document.getElementById('totpVerifyWrap').classList.add('hidden');
+  }
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('adminOtpScreen').classList.remove('hidden');
+}
+async function startTotpSetup() {
+  const errBox = document.getElementById('otpErr');
+  errBox.innerText = 'Generating QR Code...';
+  try {
+    const { data: fData } = await cloud.auth.mfa.listFactors();
+    for (const f of (fData?.totp || [])) {
+      if (f.status !== 'verified') {
+        await cloud.auth.mfa.unenroll({ factorId: f.id });
+      }
+    }
+    const { data: enData, error: enErr } = await cloud.auth.mfa.enroll({
+      factorType: 'totp',
+      friendlyName: 'ASHA Admin Authenticator'
+    });
+    if (enErr) throw enErr;
+    activeTotpFactorId = enData.id;
+    document.getElementById('totpQrImg').src = enData.totp.qr_code;
+    document.getElementById('totpSecretText').innerText = enData.totp.secret;
+    document.getElementById('totpQrArea').classList.remove('hidden');
+    document.getElementById('totpVerifyWrap').classList.remove('hidden');
+    errBox.innerText = '';
+  } catch (e) {
+    errBox.innerText = e.message || 'QR setup failed';
+  }
+}
+async function verifyAdminTotp() {
+  if (!pendingAdminLogin) return;
+  const code = document.getElementById('totpCodeInput').value.replace(/\D/g, '');
+  const errBox = document.getElementById('otpErr');
+  if (!activeTotpFactorId) { errBox.innerText = 'ముందుగా QR Code Setup పూర్తి చేయండి.'; return; }
+  if (code.length !== 6) { errBox.innerText = '6-అంకెల Google Authenticator OTP ఇవ్వండి.'; return; }
+  errBox.innerText = 'Verifying Authenticator OTP...';
+  try {
+    const { data: chData, error: chErr } = await cloud.auth.mfa.challenge({ factorId: activeTotpFactorId });
+    if (chErr) throw chErr;
+    const { error: verErr } = await cloud.auth.mfa.verify({ factorId: activeTotpFactorId, challengeId: chData.id, code });
+    if (verErr) throw verErr;
+    errBox.innerText = '';
+    await finishLoginSession(pendingAdminLogin);
+  } catch (e) {
+    errBox.innerText = 'తప్పు OTP లేదా గడువు ముగిసింది: ' + (e.message || '');
+  }
+}
+async function sendAdminEmailOtp() {
+  if (!pendingAdminLogin) return;
+  const errBox = document.getElementById('otpErr');
+  errBox.innerText = 'Sending Email OTP...';
+  try {
+    const { error } = await cloud.auth.signInWithOtp({
+      email: pendingAdminLogin.email,
+      options: { shouldCreateUser: false }
+    });
+    if (error) throw error;
+    errBox.style.color = '#1b5e20';
+    errBox.innerText = `OTP sent to ${pendingAdminLogin.email}. మీ Email ఇన్‌బాక్స్ చెక్ చేయండి.`;
+  } catch (e) {
+    errBox.style.color = '#c62828';
+    errBox.innerText = e.message || 'Email OTP పంపడం విఫలమైంది.';
+  }
+}
+async function verifyAdminEmailOtp() {
+  if (!pendingAdminLogin) return;
+  const token = document.getElementById('emailOtpInput').value.trim();
+  const errBox = document.getElementById('otpErr');
+  errBox.style.color = '#c62828';
+  if (!token) { errBox.innerText = 'Email OTP కోడ్ ఇవ్వండి.'; return; }
+  errBox.innerText = 'Verifying Email OTP...';
+  try {
+    const { error } = await cloud.auth.verifyOtp({
+      email: pendingAdminLogin.email,
+      token,
+      type: 'email'
+    });
+    if (error) throw error;
+    errBox.innerText = '';
+    await finishLoginSession(pendingAdminLogin);
+  } catch (e) {
+    errBox.innerText = 'తప్పు Email OTP: ' + (e.message || '');
+  }
+}
+async function cancelAdminOtp() {
+  pendingAdminLogin = null;
+  activeTotpFactorId = null;
+  try { await cloud.auth.signOut(); } catch (_) {}
+  document.getElementById('adminOtpScreen').classList.add('hidden');
+  document.getElementById('loginScreen').classList.remove('hidden');
+  document.getElementById('loginErr').innerText = '';
+}
+async function resetAdminTotp() {
+  if (currentUser?.role !== 'ADMIN') return;
+  if (!confirm('Google Authenticator ను Reset చేయాలా? తదుపరి Admin లాగిన్ లో మళ్ళీ కొత్త QR Code స్కాన్ చేయాల్సి ఉంటుంది.')) return;
+  try {
+    const { data: fData, error: lErr } = await cloud.auth.mfa.listFactors();
+    if (lErr) throw lErr;
+    for (const f of (fData?.totp || [])) {
+      const { error: uErr } = await cloud.auth.mfa.unenroll({ factorId: f.id });
+      if (uErr) throw uErr;
+    }
+    alert('Google Authenticator reset అయింది. తదుపరి సారి లాగిన్ అప్పుడు కొత్త QR Code స్కాన్ చేయండి.');
+  } catch (e) {
+    showCloudError(e, 'Authenticator reset కాలేదు.');
+  }
+}
 async function handleLogin() {
   const rawUser = document.getElementById('loginUser').value.trim();
   const email = loginIdToEmail(rawUser);
@@ -775,23 +982,14 @@ async function handleLogin() {
     if (profileError) throw new Error('Profile not found. ' + profileError.message);
     if (!profile.active) throw new Error('ఈ account inactiveలో ఉంది. Adminను సంప్రదించండి.');
     if (!['ADMIN','ANM','ASHA'].includes(profile.role)) throw new Error('Invalid account role.');
-    isCloudMode = true;
     const displayRole = profile.role === 'ANM' ? 'ASHA' : profile.role;
-    const assignedVils = Array.isArray(profile.assigned_villages) ? profile.assigned_villages : (Array.isArray(profile.villages) ? profile.villages : null);
-    currentUser = {
-      id: uid, email, role: profile.role,
-      name: profile.full_name || displayLoginId(profile.login_id),
-      villages: profile.role === 'ADMIN' ? null : assignedVils
-    };
-    document.getElementById('loginScreen').classList.add('hidden');
-    document.getElementById('appScreen').classList.remove('hidden');
-    document.getElementById('roleBadge').innerText = `Role: ${displayRole} | ${currentUser.name} | Online`;
-    document.querySelectorAll('.admin-only').forEach(el => { el.style.display = profile.role === 'ADMIN' ? '' : 'none'; });
     errBox.innerText = '';
-    showWelcomeMessage(`${currentUser.name} (${displayRole})`);
-    await maybeMigrateLocalData();
-    await fetchCloudData();
-    await startRealtime();
+    document.getElementById('loginPass').value = '';
+    if (profile.role === 'ADMIN') {
+      await openAdminOtpStep({ uid, email, profile, displayRole });
+    } else {
+      await finishLoginSession({ uid, email, profile, displayRole });
+    }
   } catch(e) {
     errBox.innerText = e.message || 'Login failed';
     try { await cloud.auth.signOut(); } catch(_) {}
@@ -802,8 +1000,9 @@ async function handleLogin() {
 async function logout() {
   if (cloudChannel) { await cloud.removeChannel(cloudChannel); cloudChannel=null; }
   await cloud.auth.signOut();
-  currentUser=null; selectedIds.clear(); cloudProfiles=[]; isCloudMode=false;
+  currentUser=null; selectedIds.clear(); cloudProfiles=[]; isCloudMode=false; pendingAdminLogin=null; activeTotpFactorId=null;
   document.getElementById('appScreen').classList.add('hidden');
+  document.getElementById('adminOtpScreen').classList.add('hidden');
   document.getElementById('loginScreen').classList.remove('hidden');
   document.getElementById('loginErr').innerText='';
 }
