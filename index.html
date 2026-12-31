@@ -58,15 +58,15 @@
   }
   .designer-credit span { color:var(--primary); font-weight:700; }
   .otp-box {
-    background:#f4fbf5;
-    border:1px solid #c8e6c9;
+    background:#f7fbf7;
+    border:1px solid #d7ead9;
     border-radius:10px;
     padding:12px;
     margin-bottom:12px;
   }
-  .otp-box h4 { margin:0 0 8px; color:var(--primary); font-size:.96rem; }
+  .otp-box h4 { margin:0 0 8px; color:var(--primary); font-size:.92rem; }
   .qr-wrap { text-align:center; background:#fff; padding:10px; border-radius:8px; border:1px solid #ddd; margin:8px 0; }
-  .qr-wrap img { width:170px; height:170px; }
+  .qr-wrap img { width:160px; height:160px; }
   .welcome-toast {
     position:fixed;
     top:22px;
@@ -153,40 +153,36 @@
   </div>
 </div>
 
-<!-- ADMIN ONLY OTP VERIFICATION SCREEN (Option 1: Google Authenticator + Option 2: Email OTP) -->
+<!-- ADMIN OTP VERIFICATION (Clean & Simple English UI) -->
 <div id="adminOtpScreen" class="login-wrap hidden no-print">
-  <div class="card" style="max-width:480px;">
-    <div class="welcome-pill">🔐 Admin OTP Verification</div>
-    <p id="otpAdminEmailLabel" style="font-size:.86rem;color:#333;margin:0 0 10px;text-align:center;font-weight:600;"></p>
+  <div class="card" style="max-width:400px;">
+    <div class="welcome-pill">Admin Verification</div>
+    <p id="otpAdminEmailLabel" style="font-size:.85rem;color:#555;margin:0 0 14px;text-align:center;font-weight:600;"></p>
 
-    <!-- Option 1: Google Authenticator -->
     <div class="otp-box">
-      <h4>Option 1: Google Authenticator App OTP (ఫోన్ యాప్)</h4>
+      <h4>Authenticator App</h4>
       <div id="totpSetupWrap" class="hidden">
-        <p style="font-size:.82rem;color:#444;margin:4px 0 8px;">మొదటిసారి మీ ఫోన్‌లోని <b>Google Authenticator</b> యాప్‌తో ఈ QR Code ను స్కాన్ చేయండి:</p>
-        <button class="btn btn-outline" style="width:100%;margin-bottom:8px;" onclick="startTotpSetup()" id="setupTotpBtn">📲 Show QR Code (One-time Setup)</button>
+        <button class="btn btn-outline" style="width:100%;margin-bottom:8px;" onclick="startTotpSetup()" id="setupTotpBtn">Setup QR Code</button>
         <div id="totpQrArea" class="hidden">
-          <div class="qr-wrap"><img id="totpQrImg" alt="Authenticator QR Code" /></div>
-          <small style="display:block;word-break:break-all;font-size:.76rem;color:#555;margin-bottom:6px;">Manual Key: <b id="totpSecretText"></b></small>
+          <div class="qr-wrap"><img id="totpQrImg" alt="QR Code" /></div>
+          <small style="display:block;word-break:break-all;font-size:.75rem;color:#555;margin-bottom:6px;text-align:center;">Key: <b id="totpSecretText"></b></small>
         </div>
       </div>
       <div id="totpVerifyWrap">
-        <input type="text" id="totpCodeInput" maxlength="6" placeholder="Enter 6-digit Authenticator OTP" style="margin:4px 0 8px;text-align:center;font-size:1.05rem;letter-spacing:4px;font-weight:700;" />
-        <button class="btn" style="width:100%;" onclick="verifyAdminTotp()">Verify Authenticator OTP & Login</button>
+        <input type="text" id="totpCodeInput" maxlength="6" placeholder="6-digit code" style="margin:4px 0 8px;text-align:center;font-size:1.05rem;letter-spacing:4px;font-weight:700;" />
+        <button class="btn" style="width:100%;" onclick="verifyAdminTotp()">Verify & Sign In</button>
       </div>
     </div>
 
-    <!-- Option 2: Email OTP -->
     <div class="otp-box">
-      <h4>Option 2: Email OTP (మీ Gmail / Email కు కోడ్)</h4>
-      <button class="btn btn-outline" style="width:100%;margin-bottom:8px;" onclick="sendAdminEmailOtp()" id="sendEmailOtpBtn">📧 Send 6-Digit Email OTP</button>
-      <input type="text" id="emailOtpInput" maxlength="8" placeholder="Enter Email OTP Code" style="margin:4px 0 8px;text-align:center;font-size:1.05rem;letter-spacing:3px;font-weight:700;" />
-      <button class="btn" style="width:100%;" onclick="verifyAdminEmailOtp()">Verify Email OTP & Login</button>
-      <small style="display:block;margin-top:6px;font-size:.75rem;color:#666;">గమనిక: Email లో 6-అంకెల OTP రావడానికి Supabase Magic Link template లో <code>{{ .Token }}</code> ఉండాలి.</small>
+      <h4>Email OTP</h4>
+      <button class="btn btn-outline" style="width:100%;margin-bottom:8px;" onclick="sendAdminEmailOtp()" id="sendEmailOtpBtn">Send Email OTP</button>
+      <input type="text" id="emailOtpInput" maxlength="8" placeholder="6-digit code" style="margin:4px 0 8px;text-align:center;font-size:1.05rem;letter-spacing:4px;font-weight:700;" />
+      <button class="btn" style="width:100%;" onclick="verifyAdminEmailOtp()">Verify Email OTP</button>
     </div>
 
-    <p id="otpErr" style="color:#c62828;font-size:.85rem;margin:4px 0 10px;text-align:center;font-weight:600;"></p>
-    <button class="btn btn-danger" style="width:100%;" onclick="cancelAdminOtp()">Cancel / Back to Login</button>
+    <p id="otpErr" style="color:#c62828;font-size:.84rem;margin:4px 0 10px;text-align:center;font-weight:600;"></p>
+    <button class="btn btn-outline" style="width:100%;" onclick="cancelAdminOtp()">Back to Login</button>
   </div>
 </div>
 
@@ -745,7 +741,7 @@ function saveAnmUser(){
   if(existingIdx>-1)db.users[existingIdx]={id,pass,name,villages:selected,active:true};else db.users.push({id,pass,name,villages:selected,active:true});
   saveDb();document.getElementById('newAnmId').value='';document.getElementById('newAnmPass').value='';document.getElementById('newAnmName').value='';selectedAssignVillages.clear();renderAdminPanel();
 }
-function resetAdminTotp(){ alert('Cloud login mode లో మాత్రమే పనిచేస్తుంది.'); }
+function resetAdminTotp(){ alert('Available in online mode only.'); }
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -846,7 +842,7 @@ async function openAdminOtpStep(loginData) {
   document.getElementById('totpCodeInput').value = '';
   document.getElementById('emailOtpInput').value = '';
   document.getElementById('totpQrArea').classList.add('hidden');
-  document.getElementById('otpAdminEmailLabel').innerText = `Admin: ${loginData.email}`;
+  document.getElementById('otpAdminEmailLabel').innerText = loginData.email;
   try {
     const { data: fData } = await cloud.auth.mfa.listFactors();
     const verifiedTotp = (fData?.totp || []).find(f => f.status === 'verified');
@@ -867,7 +863,8 @@ async function openAdminOtpStep(loginData) {
 }
 async function startTotpSetup() {
   const errBox = document.getElementById('otpErr');
-  errBox.innerText = 'Generating QR Code...';
+  errBox.style.color = '#555';
+  errBox.innerText = 'Generating QR code...';
   try {
     const { data: fData } = await cloud.auth.mfa.listFactors();
     for (const f of (fData?.totp || [])) {
@@ -887,6 +884,7 @@ async function startTotpSetup() {
     document.getElementById('totpVerifyWrap').classList.remove('hidden');
     errBox.innerText = '';
   } catch (e) {
+    errBox.style.color = '#c62828';
     errBox.innerText = e.message || 'QR setup failed';
   }
 }
@@ -894,9 +892,11 @@ async function verifyAdminTotp() {
   if (!pendingAdminLogin) return;
   const code = document.getElementById('totpCodeInput').value.replace(/\D/g, '');
   const errBox = document.getElementById('otpErr');
-  if (!activeTotpFactorId) { errBox.innerText = 'ముందుగా QR Code Setup పూర్తి చేయండి.'; return; }
-  if (code.length !== 6) { errBox.innerText = '6-అంకెల Google Authenticator OTP ఇవ్వండి.'; return; }
-  errBox.innerText = 'Verifying Authenticator OTP...';
+  errBox.style.color = '#c62828';
+  if (!activeTotpFactorId) { errBox.innerText = 'Setup QR code first.'; return; }
+  if (code.length !== 6) { errBox.innerText = 'Enter a valid 6-digit code.'; return; }
+  errBox.style.color = '#555';
+  errBox.innerText = 'Verifying...';
   try {
     const { data: chData, error: chErr } = await cloud.auth.mfa.challenge({ factorId: activeTotpFactorId });
     if (chErr) throw chErr;
@@ -905,13 +905,15 @@ async function verifyAdminTotp() {
     errBox.innerText = '';
     await finishLoginSession(pendingAdminLogin);
   } catch (e) {
-    errBox.innerText = 'తప్పు OTP లేదా గడువు ముగిసింది: ' + (e.message || '');
+    errBox.style.color = '#c62828';
+    errBox.innerText = 'Invalid or expired code.';
   }
 }
 async function sendAdminEmailOtp() {
   if (!pendingAdminLogin) return;
   const errBox = document.getElementById('otpErr');
-  errBox.innerText = 'Sending Email OTP...';
+  errBox.style.color = '#555';
+  errBox.innerText = 'Sending OTP...';
   try {
     const { error } = await cloud.auth.signInWithOtp({
       email: pendingAdminLogin.email,
@@ -919,10 +921,10 @@ async function sendAdminEmailOtp() {
     });
     if (error) throw error;
     errBox.style.color = '#1b5e20';
-    errBox.innerText = `OTP sent to ${pendingAdminLogin.email}. మీ Email ఇన్‌బాక్స్ చెక్ చేయండి.`;
+    errBox.innerText = 'OTP sent to your email.';
   } catch (e) {
     errBox.style.color = '#c62828';
-    errBox.innerText = e.message || 'Email OTP పంపడం విఫలమైంది.';
+    errBox.innerText = e.message || 'Failed to send OTP.';
   }
 }
 async function verifyAdminEmailOtp() {
@@ -930,8 +932,9 @@ async function verifyAdminEmailOtp() {
   const token = document.getElementById('emailOtpInput').value.trim();
   const errBox = document.getElementById('otpErr');
   errBox.style.color = '#c62828';
-  if (!token) { errBox.innerText = 'Email OTP కోడ్ ఇవ్వండి.'; return; }
-  errBox.innerText = 'Verifying Email OTP...';
+  if (!token) { errBox.innerText = 'Enter the email OTP code.'; return; }
+  errBox.style.color = '#555';
+  errBox.innerText = 'Verifying...';
   try {
     const { error } = await cloud.auth.verifyOtp({
       email: pendingAdminLogin.email,
@@ -942,7 +945,8 @@ async function verifyAdminEmailOtp() {
     errBox.innerText = '';
     await finishLoginSession(pendingAdminLogin);
   } catch (e) {
-    errBox.innerText = 'తప్పు Email OTP: ' + (e.message || '');
+    errBox.style.color = '#c62828';
+    errBox.innerText = 'Invalid or expired OTP.';
   }
 }
 async function cancelAdminOtp() {
