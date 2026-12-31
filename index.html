@@ -176,10 +176,10 @@
     <input type="checkbox" id="newVilHasCat" checked /> Enable Category Column (ST, SC, BC, OC) for this Village
   </label>
   <div id="newVilUserBox" style="margin-top:8px;background:#f9fbe7;padding:8px;border-radius:6px;border:1px solid #dce775;">
-    <small style="font-weight:600;color:#33691e;">Separate User ID for this New Village (Optional — ఈ గ్రామానికి ప్రత్యేక User ID):</small>
+    <small style="font-weight:600;color:#33691e;">Separate User ID for this New Village (Optional — ఈ గ్రామానికి ప్రత్యేక User Email):</small>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
-      <input type="text" id="newVilUserId" placeholder="User Email (e.g., utnoor@asha.com)" style="flex:1;min-width:160px;margin:0;" />
-      <input type="text" id="newVilUserPass" placeholder="Password (min 6 chars)" style="flex:1;min-width:130px;margin:0;" />
+      <input type="text" id="newVilUserId" placeholder="Email (e.g., jandaguda@asha.com)" style="flex:1;min-width:170px;margin:0;" />
+      <input type="text" id="newVilUserPass" placeholder="Password (or blank if already in Auth)" style="flex:1;min-width:140px;margin:0;" />
       <input type="text" id="newVilUserName" placeholder="ASHA Staff Name" style="flex:1;min-width:130px;margin:0;" />
     </div>
   </div>
@@ -192,9 +192,9 @@
   <div id="adminVillagesList" style="max-height:180px;overflow-y:auto;border:1px solid #bbb;border-radius:6px;padding:6px;margin-bottom:12px;"></div>
   <hr />
   <h4 style="margin:6px 0;">2. ASHA Accounts (Assign Specific Villages per User ID)</h4>
-  <p style="font-size:.82rem;color:#555;margin:4px 0 8px;">కొత్త ASHA User కి కేవలం వారికి కేటాయించిన గ్రామాలు మాత్రమే కనిపిస్తాయి. (పాత యూజర్‌కి గ్రామాలు select చేయకపోతే పాత 2 గ్రామాలు మాత్రమే కనిపిస్తాయి.)</p>
-  <input type="text" id="newAnmId" placeholder="ASHA User Email / ID (e.g., utnoor@asha.com)" style="margin-bottom:6px;" />
-  <input type="text" id="newAnmPass" placeholder="Password (required only for new user)" style="margin-bottom:6px;" />
+  <p style="font-size:.82rem;color:#555;margin:4px 0 8px;">కొత్త ASHA User కి కేవలం వారికి కేటాయించిన గ్రామాలు మాత్రమే కనిపిస్తాయి. (Supabase Dashboard లో User క్రియేట్ చేసి ఉంటే Password ఖాళీగా ఉంచి Save నొక్కండి.)</p>
+  <input type="text" id="newAnmId" placeholder="ASHA User Email (e.g., jandaguda@asha.com)" style="margin-bottom:6px;" />
+  <input type="text" id="newAnmPass" placeholder="Password (leave blank if user created in Supabase Auth)" style="margin-bottom:6px;" />
   <input type="text" id="newAnmName" placeholder="ASHA Staff Name" style="margin-bottom:6px;" />
   <input type="text" id="searchVilAssign" oninput="renderAdminPanel()" placeholder="🔍 Filter villages to assign..." style="margin-bottom:6px;" />
   <div id="vilCheckboxes" style="max-height:110px;overflow-y:auto;border:1px solid #ddd;border-radius:6px;padding:6px;margin-bottom:8px;"></div>
@@ -272,7 +272,6 @@ function shouldShowCategoryColumn(){
   return allowed.some(v=>v.hasCategory);
 }
 
-/* AGE CHANGE: calculate and display completed years only */
 function calcExactAge(dobStr){
   const iso=normalizeDobToISO(dobStr);
   const m=iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
@@ -393,7 +392,6 @@ function exportToExcel(){
   const blob=new Blob(['\uFEFF'+csvRows.join('\n')],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),link=document.createElement('a');
   link.href=url;link.download=`Village_Data_ASHA_${new Date().toISOString().slice(0,10)}.csv`;document.body.appendChild(link);link.click();document.body.removeChild(link);URL.revokeObjectURL(url);
 }
-/* PRINT CHANGE: dropdown controls whether all or selected rows are printed */
 function printSelectedRecords(){
   const scope=document.getElementById('printScope').value;
   const hasSelection=scope==='SELECTED';
@@ -574,7 +572,6 @@ function saveAnmUser(){
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-// Online storage and authentication layer. Only the Supabase publishable key is used here.
 const SB_URL = 'https://wmosxfyqgszxycrjygcn.supabase.co';
 const SB_KEY = 'sb_publishable_0l43HB3bGF_gdZsc7uupTw_3_FuIWQE';
 const cloud = window.supabase.createClient(SB_URL, SB_KEY);
@@ -586,7 +583,7 @@ let isSavingPerson = false;
 function showCloudError(err, prefix='') {
   console.error(prefix, err);
   const msg = err?.message || String(err);
-  alert((prefix ? prefix + '\n' : '') + msg + '\n\nSupabase tables, login, and RLS policies check చేయండి.');
+  alert((prefix ? prefix + '\n' : '') + msg);
 }
 async function fetchCloudData() {
   const [vRes, rRes] = await Promise.all([
@@ -617,7 +614,7 @@ async function maybeMigrateLocalData() {
   if ((count || 0) !== 0) return;
   const local = JSON.parse(localStorage.getItem('anm_web_db_v2') || 'null');
   if (!local || (!local.villages?.length && !local.records?.length)) return;
-  const ok = confirm(`Online database ఖాళీగా ఉంది. ఈ browserలో ఉన్న ${local.villages.length} గ్రామాలు, ${local.records.length} రికార్డులను Onlineకి upload చేయాలా?\n\nఇది ఒక్కసారి మాత్రమే చేయండి. ఇప్పటికే ఉన్న డేటా తొలగించబడదు.`);
+  const ok = confirm(`Online database ఖాళీగా ఉంది. ఈ browserలో ఉన్న ${local.villages.length} గ్రామాలు, ${local.records.length} రికార్డులను Onlineకి upload చేయాలా?`);
   if (!ok) return;
   if (local.villages?.length) {
     const rows = local.villages.map(v => ({id:String(v.id), name_en:v.nameEn || v.name_en || String(v.id), name_te:v.nameTe || v.name_te || v.nameEn || String(v.id)}));
@@ -651,7 +648,7 @@ async function handleLogin() {
     if (error) throw error;
     const uid = data.user.id;
     const {data:profile, error:profileError} = await cloud.from('profiles').select('*').eq('id', uid).single();
-    if (profileError) throw new Error('Profile not found. profiles tableలో ఈ Auth UIDకి ADMIN/ASHA role నమోదు చేయండి. ' + profileError.message);
+    if (profileError) throw new Error('Profile not found. ' + profileError.message);
     if (!profile.active) throw new Error('ఈ account inactiveలో ఉంది. Adminను సంప్రదించండి.');
     if (!['ADMIN','ANM','ASHA'].includes(profile.role)) throw new Error('Invalid account role.');
     const displayRole = profile.role === 'ANM' ? 'ASHA' : profile.role;
@@ -736,8 +733,8 @@ async function deletePerson(id) {
   catch(e) { showCloudError(e,'Record delete కాలేదు.'); }
 }
 async function createOrUpdateCloudUser(email, password, fullName, villageIds) {
-  if (!email.includes('@')) {
-    throw new Error('Supabase Online User ID తప్పనిసరిగా Email ఫార్మాట్‌లో ఉండాలి (ఉదా: utnoor@asha.com).');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    throw new Error('User ID తప్పనిసరిగా పూర్తి Email లాగా ఉండాలి (ఉదా: jandaguda@asha.com — చివర .com ఉండాలి).');
   }
   const existingProfile = cloudProfiles.find(p => (p.login_id||'').toLowerCase() === email.toLowerCase());
   if (existingProfile) {
@@ -746,11 +743,29 @@ async function createOrUpdateCloudUser(email, password, fullName, villageIds) {
     if (error) throw error;
     return 'యూజర్ వివరాలు మరియు గ్రామాలు update అయ్యాయి.';
   }
-  if (!password || password.length < 6) {
+  if (!password) {
+    const {error:rpcErr} = await cloud.rpc('link_asha_profile_by_email', {
+      p_email: email, p_name: fullName || email, p_villages: villageIds
+    });
+    if (rpcErr) {
+      throw new Error('Password ఇవ్వండి లేదా Supabase Dashboard → Authentication → Users లో "' + email + '" create చేసి (Auto Confirm ON), link_asha_profile_by_email SQL run చేసి మళ్ళీ try చేయండి.\n\n' + rpcErr.message);
+    }
+    return `User (${email}) profile కు link అయింది మరియు గ్రామం assign అయింది.`;
+  }
+  if (password.length < 6) {
     throw new Error('కొత్త యూజర్ కోసం కనీసం 6 అక్షరాల Password ఇవ్వండి.');
   }
   const {data:signData, error:signErr} = await tempAuthClient.auth.signUp({ email, password });
-  if (signErr) throw signErr;
+  if (signErr) {
+    if (String(signErr.message).toLowerCase().includes('rate limit')) {
+      const {error:rpcErr} = await cloud.rpc('link_asha_profile_by_email', {
+        p_email: email, p_name: fullName || email, p_villages: villageIds
+      });
+      if (!rpcErr) return `User (${email}) profile కు link అయింది మరియు గ్రామం assign అయింది.`;
+      throw new Error('Supabase Free Plan లో Email Rate Limit (గంటకు 2 emails) పూర్తయింది.\n\nసులభమైన పరిష్కారం:\n1) Supabase Dashboard → Authentication → Users → Add user → Create new user లో "' + email + '" & Password ఇచ్చి "Auto Confirm User" ON చేసి create చేయండి.\n2) ఆ తర్వాత ఇక్కడ Password బాక్స్ ఖాళీగా ఉంచి Save నొక్కండి.');
+    }
+    throw signErr;
+  }
   const newUid = signData?.user?.id;
   if (!newUid) throw new Error('Supabase Auth User create కాలేదు.');
   const {error:profErr} = await cloud.from('profiles').upsert({
@@ -779,15 +794,17 @@ async function saveVillage() {
       alert('గ్రామం save అయింది, కానీ Category flag కోసం Supabaseలో First-Time SQL Setup run చేయండి.');
     } else if(error) throw error;
 
+    await fetchCloudData();
     const uId=document.getElementById('newVilUserId').value.trim();
     const uPass=document.getElementById('newVilUserPass').value.trim();
     const uName=document.getElementById('newVilUserName').value.trim() || (en + ' ASHA');
     if (uId) {
       const msg = await createOrUpdateCloudUser(uId, uPass, uName, [vilId]);
       alert(`గ్రామం (${en}) save అయింది.\n${msg}`);
+      await fetchCloudData();
     }
-    cancelEditVillage(); await fetchCloudData(); renderAdminPanel();
-  } catch(e) { showCloudError(e,'Village / User save కాలేదు.'); }
+    cancelEditVillage(); renderAdminPanel();
+  } catch(e) { showCloudError(e,`గ్రామం (${en}) save అయింది, కానీ User link కాలేదు.`); renderAdminPanel(); }
 }
 async function bulkAddVillages() {
   if(currentUser?.role!=='ADMIN') return;
@@ -860,7 +877,6 @@ async function saveAnmUser() {
     alert(msg);
   } catch(e) { showCloudError(e, 'ASHA User save కాలేదు.'); }
 }
-// CSV import: imported records and any new villages are saved to Supabase, not only this device.
 async function importFromExcel(event) {
   if(currentUser?.role!=='ADMIN') return;
   const file=event.target.files[0]; if(!file) return;
