@@ -1,1905 +1,1450 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>ASHA Village Data Entry</title>
-<style>
-  :root {
-    --primary:#195b1d;
-    --primary-light:#2e7d32;
-    --primary-soft:#e8f5e9;
-    --border:#c8e0c9;
-    --white:#ffffff;
-    --text:#1b261d;
-    --muted:#5a6b5c;
-    --danger:#c62828;
-  }
-  * { box-sizing:border-box; font-family:'Segoe UI',system-ui,-apple-system,Tahoma,sans-serif; }
-  body {
-    margin:0;
-    color:var(--text);
-    min-height:100vh;
-    background-color:#dcedc8;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='sky' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%2399d8f5'/%3E%3Cstop offset='46%25' stop-color='%23e8f5e9'/%3E%3Cstop offset='100%25' stop-color='%23c8e6c9'/%3E%3C/linearGradient%3E%3CradialGradient id='sun' cx='50%25' cy='50%25' r='50%25'%3E%3Cstop offset='0%25' stop-color='%23fff9c4' stop-opacity='0.95'/%3E%3Cstop offset='65%25' stop-color='%23ffe082' stop-opacity='0.35'/%3E%3Cstop offset='100%25' stop-color='%23ffe082' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='1440' height='900' fill='url(%23sky)'/%3E%3Ccircle cx='1110' cy='210' r='175' fill='url(%23sun)'/%3E%3Cpath d='M0 540 Q320 420 680 515 T1440 475 L1440 900 L0 900 Z' fill='%23a5d6a7' opacity='0.8'/%3E%3Cpath d='M0 630 Q420 515 860 610 T1440 575 L1440 900 L0 900 Z' fill='%2381c784' opacity='0.85'/%3E%3Cpath d='M0 715 Q480 640 960 725 T1440 690 L1440 900 L0 900 Z' fill='%235cb860' opacity='0.9'/%3E%3Cg fill='%232e7d32' opacity='0.38'%3E%3Ccircle cx='190' cy='615' r='36'/%3E%3Ccircle cx='222' cy='626' r='26'/%3E%3Crect x='199' y='636' width='10' height='36'/%3E%3Ccircle cx='1230' cy='575' r='40'/%3E%3Ccircle cx='1268' cy='592' r='28'/%3E%3Crect x='1242' y='604' width='11' height='38'/%3E%3C/g%3E%3Cg fill='%23195b1d' opacity='0.24'%3E%3Cpath d='M330 642 L370 610 L412 642 L412 680 L330 680 Z'/%3E%3Cpath d='M432 652 L468 624 L504 652 L504 685 L432 685 Z'/%3E%3C/g%3E%3C/svg%3E");
-    background-attachment:fixed;
-    background-size:cover;
-    background-position:center;
-  }
-  .hidden { display:none !important; }
-  header {
-    background:var(--primary);
-    color:var(--white);
-    padding:12px 18px;
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    flex-wrap:wrap;
-    gap:10px;
-    box-shadow:0 3px 12px rgba(0,0,0,.18);
-  }
-  header h1 { margin:0; font-size:1.12rem; letter-spacing:.2px; }
-  .btn {
-    background:var(--primary);
-    color:var(--white);
-    border:none;
-    padding:8px 13px;
-    border-radius:8px;
-    cursor:pointer;
-    font-weight:600;
-    font-size:.86rem;
-    transition:background .15s, transform .1s;
-  }
-  .btn:hover { background:var(--primary-light); }
-  .btn:active { transform:scale(.98); }
-  .btn-sm { padding:5px 9px; font-size:.78rem; border-radius:6px; }
-  .btn-outline { background:var(--white); color:var(--primary); border:1px solid var(--primary); }
-  .btn-outline:hover { background:var(--primary-soft); }
-  .btn-danger { background:var(--danger); color:#fff; }
-  .btn-danger:hover { background:#a61e1e; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ASHA VILLAGE DATA ENTRY - OFFICIAL RECORD MANAGEMENT SYSTEM ONLINE</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --green-dark: #062E14;
+      --green-main: #0E4D22;
+      --green-mid: #1B7337;
+      --green-tint: #E9F5EC;
+      --gold-royal: #B8860B;
+      --gold-bright: #D4AF37;
+      --gold-light: #F2D272;
+      --gold-bg: #FFF8E1;
+      --surface: #FFFFFF;
+      --bg: #F3F8F4;
+      --ink: #102416;
+      --muted: #4E6554;
+      --danger: #C62828;
+      --blue: #1565C0;
+      --rose: #AD1457;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    .hidden { display: none !important; }
 
-  .login-wrap {
-    min-height:100vh;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    padding:18px;
-    background:linear-gradient(180deg, rgba(16,48,20,0.12), rgba(16,48,20,0.34));
-  }
-  .card {
-    background:rgba(255,255,255,0.95);
-    backdrop-filter:blur(10px);
-    border:1px solid rgba(25,91,29,0.22);
-    border-radius:16px;
-    padding:22px 22px 16px;
-    box-shadow:0 16px 38px rgba(0,0,0,.24);
-    width:100%;
-    max-width:430px;
-  }
-  .conf-badge {
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    gap:7px;
-    background:linear-gradient(135deg,#134217,#195b1d);
-    color:#fff;
-    padding:8px 12px;
-    border-radius:10px;
-    font-weight:700;
-    font-size:.88rem;
-    letter-spacing:.45px;
-    margin-bottom:14px;
-    text-transform:uppercase;
-    box-shadow:0 3px 10px rgba(25,91,29,.28);
-  }
-  .conf-sub {
-    text-align:center;
-    font-size:.76rem;
-    color:var(--muted);
-    margin:-8px 0 12px;
-  }
-  label { display:block; font-size:.82rem; font-weight:600; color:#2b3a2e; }
-  input[type="text"],input[type="password"],input[type="number"],input[type="date"],select,textarea {
-    width:100%;
-    padding:9px 10px;
-    margin:5px 0 11px;
-    border:1px solid #b9cbb9;
-    border-radius:8px;
-    font-size:.9rem;
-    background:#fff;
-    color:var(--text);
-  }
-  input:focus, select:focus, textarea:focus {
-    outline:none;
-    border-color:var(--primary);
-    box-shadow:0 0 0 2px rgba(25,91,29,.15);
-  }
-  input[type="checkbox"] { width:18px; height:18px; accent-color:var(--primary); cursor:pointer; vertical-align:middle; }
+    /* Premium Gradient Header */
+    .hero-header {
+      background: linear-gradient(125deg, #052610 0%, #0E4D22 52%, #1B7337 100%);
+      color: #fff;
+      padding: 16px 20px;
+      border-bottom: 3px solid var(--gold-bright);
+      box-shadow: 0 6px 20px rgba(6, 46, 20, 0.25);
+    }
+    .hero-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand-block h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .online-tagline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--gold-light);
+      background: rgba(212, 175, 55, 0.16);
+      border: 1px solid rgba(242, 210, 114, 0.7);
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.6px;
+    }
+    .online-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #6BFF91;
+      display: inline-block;
+      box-shadow: 0 0 8px #6BFF91;
+    }
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
-  .captcha-row { display:flex; align-items:center; gap:8px; margin:5px 0 8px; }
-  #captchaCanvas { border:1px solid #b8d3b9; border-radius:8px; background:#f2f9f2; flex-shrink:0; }
-  .captcha-refresh {
-    min-width:44px; height:44px; border-radius:8px; border:1px solid var(--primary);
-    background:#fff; color:var(--primary); font-size:1.15rem; cursor:pointer;
-    display:flex; align-items:center; justify-content:center;
-  }
-  .captcha-refresh:hover { background:var(--primary-soft); }
+    /* Buttons */
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s ease, box-shadow 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, #0E4D22, #1B7337);
+      color: var(--gold-light);
+      border-color: var(--gold-light);
+      box-shadow: 0 4px 12px rgba(14, 77, 34, 0.25);
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #B8860B, #D4AF37);
+      color: #082E14;
+      border-color: #FFF0B3;
+      box-shadow: 0 4px 10px rgba(184, 134, 11, 0.28);
+    }
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border-color: rgba(242, 210, 114, 0.7);
+    }
+    .btn-light {
+      background: #fff;
+      color: var(--green-main);
+      border-color: var(--gold-bright);
+    }
+    .btn-danger {
+      background: #C62828;
+      color: #fff;
+    }
 
-  .credit-footer {
-    margin-top:14px; padding:7px 10px; border:1px solid #d5e6d6; background:#f8fcf8;
-    border-radius:9px; display:flex; justify-content:center; align-items:center;
-    flex-wrap:wrap; gap:4px 12px; font-size:10px; color:#5d6c5f; letter-spacing:.2px;
-  }
-  .credit-footer .cf-item { display:inline-flex; align-items:center; gap:4px; }
-  .credit-footer .cf-label { text-transform:uppercase; font-size:9px; opacity:.85; }
-  .credit-footer .cf-name { color:var(--primary); font-weight:700; font-size:10px; }
-  .credit-footer .cf-dot { color:#a9c4ab; }
+    /* Container & Cards */
+    .container { max-width: 1320px; margin: 18px auto; padding: 0 16px 40px; }
+    .card {
+      background: var(--surface);
+      border-radius: 18px;
+      border: 1.5px solid rgba(212, 175, 55, 0.55);
+      box-shadow: 0 6px 22px rgba(14, 77, 34, 0.08);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(145deg, #062E14 0%, #0E4D22 45%, #1D6E35 100%);
+    }
+    .login-card {
+      width: 100%;
+      max-width: 470px;
+      background: rgba(255, 255, 255, 0.98);
+      border-radius: 22px;
+      border: 2px solid var(--gold-bright);
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+    .login-head {
+      background: linear-gradient(135deg, #062E14, #1B7337);
+      color: #fff;
+      border-radius: 14px;
+      padding: 14px;
+      border: 1px solid var(--gold-light);
+      margin-bottom: 16px;
+    }
+    .login-head h2 { margin: 6px 0 4px; font-size: 19px; }
 
-  .seg-tabs {
-    display:flex; background:#eaf3ea; border-radius:10px; padding:4px; gap:4px;
-    margin-bottom:12px; border:1px solid #cfe2d0;
-  }
-  .seg-tab {
-    flex:1; border:none; background:transparent; color:#3a4e3c; font-weight:700;
-    font-size:.82rem; padding:8px 10px; border-radius:7px; cursor:pointer; transition:.15s;
-  }
-  .seg-tab.active { background:var(--primary); color:#fff; box-shadow:0 2px 6px rgba(25,91,29,.25); }
-  .otp-box { background:#f7fbf7; border:1px solid #d7ead9; border-radius:10px; padding:12px; margin-bottom:10px; }
-  .qr-wrap { text-align:center; background:#fff; padding:10px; border-radius:8px; border:1px solid #ddd; margin:8px 0; }
-  .qr-wrap img { width:160px; height:160px; }
+    /* Inputs & Search */
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--green-main); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid #C6DEC9;
+      border-radius: 12px;
+      font-size: 14px;
+      outline: none;
+      background: #fff;
+      color: var(--ink);
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--gold-bright);
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.18);
+    }
+    .field { margin-bottom: 12px; }
+    .captcha-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    #captchaCanvas {
+      border: 1px solid #81C784;
+      border-radius: 12px;
+      background: #E8F5E9;
+      flex-shrink: 0;
+    }
+    .captcha-refresh {
+      width: 48px;
+      height: 48px;
+      border: 1px solid #C8E6C9;
+      border-radius: 12px;
+      background: #E8F5E9;
+      color: #1B5E20;
+      font-size: 20px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .captcha-refresh:hover { background: #C8E6C9; }
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+      border: 2px solid var(--gold-bright);
+      border-radius: 14px;
+      padding: 4px 12px;
+      flex: 1;
+      min-width: 220px;
+      box-shadow: 0 3px 10px rgba(14, 77, 34, 0.08);
+    }
+    .search-box input { border: none; box-shadow: none; padding: 8px 4px; }
 
-  .welcome-toast {
-    position:fixed; top:18px; left:50%; transform:translateX(-50%);
-    background:linear-gradient(135deg,#195b1d,#2e7d32); color:#fff;
-    padding:12px 24px; border-radius:12px; box-shadow:0 10px 28px rgba(0,0,0,.28);
-    z-index:999; text-align:center; border:1.5px solid #a5d6a7; cursor:pointer;
-  }
-  .welcome-toast h3 { margin:0; font-size:1rem; }
-  .welcome-toast small { display:block; margin-top:2px; opacity:.92; font-size:.82rem; }
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .stat-card {
+      background: linear-gradient(135deg, #FFFFFF 0%, #F4FAF5 100%);
+      border-radius: 16px;
+      border: 1.5px solid rgba(212, 175, 55, 0.65);
+      border-left: 6px solid var(--green-main);
+      padding: 14px 16px;
+      box-shadow: 0 5px 14px rgba(14, 77, 34, 0.08);
+    }
+    .stat-card.male { border-left-color: var(--blue); }
+    .stat-card.female { border-left-color: var(--rose); }
+    .stat-card.online {
+      background: linear-gradient(135deg, #062E14, #1B7337);
+      color: #fff;
+      border-left-color: var(--gold-light);
+    }
+    .stat-val { font-size: 26px; font-weight: 900; line-height: 1.1; }
+    .stat-lbl { font-size: 12px; font-weight: 700; opacity: 0.85; margin-top: 4px; }
 
-  .container { max-width:1380px; margin:16px auto; padding:0 14px 28px; }
-  .hub-hero {
-    background:linear-gradient(135deg,#195b1d,#2e7d32); color:#fff; border-radius:16px;
-    padding:20px 22px; display:flex; justify-content:space-between; align-items:center;
-    flex-wrap:wrap; gap:14px; margin-bottom:16px; box-shadow:0 8px 24px rgba(25,91,29,.22);
-  }
-  .hub-hero h2 { margin:0; font-size:1.3rem; }
-  .hub-hero p { margin:4px 0 0; opacity:.9; font-size:.88rem; }
-  .hub-card {
-    background:rgba(255,255,255,0.96); border:1px solid var(--border); border-radius:14px;
-    padding:18px; margin-bottom:16px; box-shadow:0 4px 16px rgba(0,0,0,.06);
-  }
-  .hub-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; }
-  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:12px; margin-bottom:14px; }
-  .stat-box { background:var(--white); border-left:5px solid var(--primary); padding:11px 14px; border-radius:10px; box-shadow:0 2px 6px rgba(0,0,0,.06); }
-  .stat-box h2 { margin:0; color:var(--primary); font-size:1.42rem; }
-  .stat-box p { margin:3px 0 0; font-size:.82rem; color:var(--muted); }
-  .village-tiles { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:10px; }
-  .vil-tile {
-    background:#f9fcf9; border:1px solid #d2e4d3; border-radius:10px; padding:12px;
-    cursor:pointer; transition:.15s; display:flex; flex-direction:column; gap:4px;
-  }
-  .vil-tile:hover { border-color:var(--primary); background:#eef7ee; transform:translateY(-1px); }
-  .vil-tile b { color:var(--primary); font-size:.94rem; }
-  .vil-tile small { color:var(--muted); font-size:.78rem; }
+    /* Record List Heading Bar */
+    .record-heading-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(90deg, #FFF8E1 0%, #FFF2C2 55%, #FFF8E1 100%);
+      border: 1.5px solid var(--gold-bright);
+      border-radius: 14px 14px 0 0;
+      padding: 12px 16px;
+    }
+    .record-heading-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--green-main);
+    }
+    .count-pill {
+      background: var(--green-main);
+      color: var(--gold-light);
+      border: 1px solid var(--gold-light);
+      padding: 3px 12px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 800;
+    }
 
-  .toolbar { background:var(--white); padding:10px 12px; border-radius:10px; margin-bottom:10px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; box-shadow:0 2px 6px rgba(0,0,0,.05); }
-  .toolbar input,.toolbar select { width:auto; margin:0; flex:1; min-width:125px; }
-  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
-  .chip { padding:6px 12px; border-radius:20px; border:1px solid var(--primary); background:var(--white); color:var(--primary); cursor:pointer; font-size:.8rem; font-weight:600; }
-  .chip.active { background:var(--primary); color:var(--white); }
+    /* Modern Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1.5px solid var(--gold-bright);
+      border-top: none;
+      border-radius: 0 0 14px 14px;
+      background: #fff;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    thead th {
+      background: linear-gradient(125deg, #062E14, #1B7337);
+      color: var(--gold-light);
+      text-align: left;
+      padding: 11px 9px;
+      font-weight: 800;
+      white-space: nowrap;
+      border-bottom: 2px solid var(--gold-bright);
+    }
+    tbody td {
+      padding: 9px;
+      border-bottom: 1px solid #E2EEE4;
+      vertical-align: middle;
+    }
+    tbody tr:nth-child(even) { background: #F6FBF7; }
+    tbody tr:hover { background: #FFF8E1; }
 
-  .table-wrap { overflow-x:auto; background:var(--white); border:2px solid var(--primary); border-radius:8px; }
-  table { width:100%; border-collapse:collapse; min-width:1180px; }
-  th,td { border:1px solid #8ea390; padding:7px 8px; font-size:.84rem; text-align:left; vertical-align:top; word-break:break-word; }
-  th { background:var(--primary); color:var(--white); font-weight:600; border-color:#124116; }
-  th.col-age, td.col-age { width:48px; max-width:52px; text-align:center; padding-left:4px; padding-right:4px; white-space:nowrap; }
-  th.col-sno, td.col-sno { width:42px; text-align:center; padding-left:4px; padding-right:4px; }
-  tr:nth-child(even) { background:#f4fbf5; }
-  tr.selected-row { background:#c8e6c9 !important; }
-  .print-header, .print-signature { display:none; }
+    /* Filters Row */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 0;
+    }
+    .toolbar select { width: auto; min-width: 155px; }
 
-  .modal { position:fixed; inset:0; background:rgba(0,0,0,.52); display:flex; align-items:center; justify-content:center; padding:14px; z-index:100; }
-  .modal-content { background:var(--white); padding:20px; border-radius:14px; width:100%; max-width:650px; max-height:92vh; overflow-y:auto; box-shadow:0 16px 40px rgba(0,0,0,.28); }
-  .admin-tab-panel { padding-top:4px; }
-  .list-box { max-height:210px; overflow-y:auto; border:1px solid #c9d8ca; border-radius:8px; padding:6px 8px; background:#fbfefb; }
-  .list-row { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:7px 4px; border-bottom:1px solid #e6eee6; font-size:.84rem; }
-  .list-row:last-child { border-bottom:none; }
-  .badge { display:inline-block; padding:1px 6px; border-radius:99px; font-size:.7rem; font-weight:700; margin-left:4px; }
-  .badge-green { background:#e8f5e9; color:#195b1d; border:1px solid #b9deb9; }
-  .badge-red { background:#ffebee; color:#b71c1c; border:1px solid #f5b9b9; }
-  .badge-gray { background:#f1f3f1; color:#4f5b50; border:1px solid #d7ded7; }
-  .sig-hint { font-size:.76rem; color:var(--muted); margin:-6px 0 8px; }
-  .lock-note { background:#eef7ee; border:1px solid #b8d8ba; color:#195b1d; padding:7px 10px; border-radius:7px; font-size:.78rem; font-weight:600; margin:4px 0 10px; }
+    /* Credits Footer (Medium Size & Golden Color) */
+    .credit-footer {
+      background: linear-gradient(135deg, #062E14, #134E25, #0A3818);
+      border: 1.5px solid var(--gold-light);
+      border-radius: 16px;
+      padding: 14px 18px;
+      text-align: center;
+      color: #fff;
+      margin-top: 18px;
+    }
+    .credit-title {
+      font-size: 12px;
+      letter-spacing: 1px;
+      color: rgba(255, 255, 255, 0.85);
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+    .credit-names {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 18px;
+      font-size: 15px;
+    }
+    .credit-gold {
+      color: var(--gold-light);
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
 
-  @page { size:A4 landscape; margin:7mm; }
-  @media print {
-    .no-print { display:none !important; }
-    * { background:transparent !important; background-image:none !important; color:#000 !important; box-shadow:none !important; text-shadow:none !important; }
-    body { background:#fff !important; color:#000 !important; }
-    .container { max-width:100%; margin:0; padding:0; }
-    .print-header { display:block; text-align:center; margin-bottom:6px; border-bottom:2px solid #000 !important; padding-bottom:4px; }
-    .print-header h2 { color:#000 !important; font-size:14px; margin:0; }
-    .table-wrap { overflow:visible; border:1.5px solid #000 !important; border-radius:0; }
-    table { width:100%; min-width:100%; border-collapse:collapse; table-layout:auto; }
-    th,td { border:1px solid #000 !important; padding:4px 5px !important; font-size:9.8px !important; line-height:1.25; }
-    th.col-age, td.col-age { width:34px !important; max-width:36px !important; text-align:center !important; padding:3px 2px !important; }
-    th.col-sno, td.col-sno { width:28px !important; text-align:center !important; padding:3px 2px !important; }
-    body.print-dense th, body.print-dense td { font-size:8.2px !important; padding:3px 3px !important; }
-    body.print-ultra th, body.print-ultra td { font-size:7px !important; padding:2px 2px !important; }
-    tr.hide-on-print { display:none !important; }
-    .print-signature { display:flex; justify-content:flex-end; margin-top:32px; padding-right:16px; page-break-inside:avoid; break-inside:avoid; }
-    .sig-box { text-align:center; min-width:220px; }
-    .sig-line { border-top:1.5px solid #000; margin-bottom:5px; width:100%; }
-    .sig-name { font-weight:700; font-size:11.5px; color:#000; }
-    .sig-label { font-size:10.5px; color:#000; margin-top:2px; }
-  }
-</style>
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 28, 12, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 16px;
+    }
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 20px;
+      border: 2px solid var(--gold-bright);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    }
+    .modal-head {
+      background: linear-gradient(135deg, #062E14, #1B7337);
+      color: var(--gold-light);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+    }
+    .modal-body { padding: 18px; }
+    .row-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .msg-err { color: #C62828; background: #FFEBEE; padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; margin-top: 8px; }
+    .msg-ok { color: #0E4D22; background: #E8F5E9; padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; margin-top: 8px; }
+    .timer-pill {
+      display: inline-block;
+      background: var(--gold-bg);
+      color: var(--gold-royal);
+      border: 1.5px solid var(--gold-bright);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-weight: 800;
+      font-size: 13px;
+      margin: 8px 0;
+    }
+    .chat-box {
+      height: 290px;
+      overflow-y: auto;
+      background: #F4F9F5;
+      border: 1px solid #C8DEC9;
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .bubble { max-width: 82%; padding: 8px 12px; border-radius: 14px; font-size: 13px; }
+    .bubble.me { align-self: flex-end; background: var(--green-main); color: #fff; border: 1px solid var(--gold-light); }
+    .bubble.them { align-self: flex-start; background: #fff; color: var(--ink); border: 1px solid var(--gold-bright); }
+    .bubble small { display: block; font-size: 10px; font-weight: 800; opacity: 0.85; margin-bottom: 2px; }
+    .col-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 10px; border-radius: 10px;
+      background: #FFF8E1; border: 1px solid var(--gold-bright);
+      font-size: 13px; font-weight: 700; margin: 4px;
+    }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px;
+      background: linear-gradient(135deg, #062E14, #1B7337);
+      color: var(--gold-light); border: 1.5px solid var(--gold-light);
+      padding: 11px 18px; border-radius: 12px; font-weight: 700; z-index: 2000;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.3);
+    }
+  </style>
 </head>
 <body>
 
-<div id="welcomeToast" class="welcome-toast hidden no-print" onclick="this.classList.add('hidden')">
-  <h3>Welcome To ASHA Data Entry</h3>
-  <small id="welcomeSub"></small>
-</div>
+  <!-- LOGIN VIEW (With Original Green Captcha Design) -->
+  <div id="loginView" class="login-wrap">
+    <div class="login-card">
+      <div class="login-head">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <span class="online-tagline"><span class="online-dot"></span>OFFICIAL RECORD MANAGEMENT SYSTEM ONLINE</span>
+          <button type="button" class="btn btn-outline" style="padding:6px 10px;" onclick="shareWebsite()" title="Share Website">🔗</button>
+        </div>
+        <h2>ASHA VILLAGE DATA ENTRY</h2>
+        <div style="font-size:12px;color:#F2D272;">Confidential Login Portal</div>
+      </div>
 
-<!-- LOGIN SCREEN -->
-<div id="loginScreen" class="login-wrap no-print">
-  <div class="card">
-    <div class="conf-badge">🔒 Confidential Login</div>
-    <p class="conf-sub">Authorized Health Staff Only</p>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;">
-      <h2 style="color:var(--primary);margin:0;font-size:1.06rem;" data-i18n="appTitle">ASHA VILLAGE DATA ENTRY</h2>
-      <button class="btn btn-outline btn-sm" onclick="toggleLang()" id="langBtn1">తెలుగు</button>
-    </div>
-    <label data-i18n="userId">User ID</label>
-    <input type="text" id="loginUser" placeholder="Enter User ID or Email" autocomplete="username" />
-    <label data-i18n="password">Password</label>
-    <input type="password" id="loginPass" placeholder="Enter Password" autocomplete="current-password" />
+      <div id="loginStep1">
+        <div class="field">
+          <label>User ID / Email</label>
+          <input id="loginUserId" type="text" placeholder="Enter User ID or Email" />
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input id="loginPassword" type="password" placeholder="Enter Password" />
+        </div>
+        <div class="field">
+          <label>Captcha Code</label>
+          <div class="captcha-row">
+            <canvas id="captchaCanvas" width="138" height="48"></canvas>
+            <button type="button" class="captcha-refresh" onclick="refreshCaptcha()" title="Refresh Captcha">↻</button>
+            <input id="captchaInput" type="text" maxlength="6" placeholder="Enter code"
+              style="flex:1;min-width:110px;text-transform:uppercase;font-weight:800;letter-spacing:2px;font-family:monospace;"
+              onkeydown="if(event.key==='Enter')handleLogin()" />
+          </div>
+        </div>
+        <button id="loginBtn" class="btn btn-primary" style="width:100%;justify-content:center;padding:12px;" onclick="handleLogin()">Login</button>
+        <div id="loginError" class="msg-err hidden"></div>
+      </div>
 
-    <label data-i18n="captchaLabel">Security Captcha</label>
-    <div class="captcha-row">
-      <canvas id="captchaCanvas" width="190" height="44"></canvas>
-      <button type="button" class="captcha-refresh" onclick="generateCaptcha()" title="Refresh Captcha">↻</button>
-    </div>
-    <input type="text" id="captchaInput" placeholder="Enter code shown above" autocomplete="off" style="letter-spacing:2px;font-weight:700;text-transform:uppercase;" />
+      <!-- ADMIN OTP STEP (with 1-Minute Countdown) -->
+      <div id="otpStep" class="hidden">
+        <h3 style="margin:0 0 6px;color:#0E4D22;">Admin OTP Verification</h3>
+        <div id="otpEmailText" style="font-size:12px;color:#4E6554;margin-bottom:10px;"></div>
+        <div style="display:flex;gap:6px;margin-bottom:10px;">
+          <button class="btn btn-gold" style="flex:1;justify-content:center;" onclick="switchOtpTab('totp')">Google QR / OTP</button>
+          <button class="btn btn-light" style="flex:1;justify-content:center;" onclick="switchOtpTab('email')">Email OTP</button>
+        </div>
 
-    <p id="loginErr" style="color:var(--danger);font-size:.82rem;margin:2px 0 10px;font-weight:600;"></p>
-    <button class="btn" style="width:100%;padding:11px;font-size:.94rem;" onclick="handleLogin()" data-i18n="login">Login</button>
+        <div id="totpPanel">
+          <button id="genQrBtn" class="btn btn-light" style="width:100%;justify-content:center;margin-bottom:8px;" onclick="startTotpSetup()">Generate QR Code</button>
+          <div id="qrWrap" class="hidden" style="text-align:center;margin-bottom:8px;">
+            <img id="qrImg" style="width:180px;height:180px;border:2px solid #D4AF37;border-radius:10px;padding:4px;background:#fff;" />
+            <div id="qrSecret" style="font-size:11px;font-weight:700;margin-top:4px;word-break:break-all;"></div>
+            <div id="qrTimer" class="timer-pill hidden"></div>
+          </div>
+          <div class="field"><input id="totpCode" placeholder="Enter 6-digit Authenticator OTP" maxlength="6" /></div>
+          <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="verifyTotp()">Verify &amp; Login</button>
+        </div>
 
-    <div class="credit-footer">
-      <span class="cf-item"><span class="cf-label">Designer</span> <span class="cf-name">KUMRA PREM KUMAR</span></span>
-      <span class="cf-dot">•</span>
-      <span class="cf-item"><span class="cf-label">Power by</span> <span class="cf-name">MESRAM GUNVANTH RAO</span></span>
-    </div>
-  </div>
-</div>
+        <div id="emailOtpPanel" class="hidden">
+          <button id="sendEmailOtpBtn" class="btn btn-light" style="width:100%;justify-content:center;margin-bottom:8px;" onclick="sendEmailOtp()">Send Email OTP</button>
+          <div id="emailOtpTimer" class="timer-pill hidden" style="width:100%;text-align:center;"></div>
+          <div class="field"><input id="emailOtpCode" placeholder="Enter Email OTP code" /></div>
+          <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="verifyEmailOtp()">Verify &amp; Login</button>
+        </div>
 
-<!-- ADMIN OTP SCREEN -->
-<div id="adminOtpScreen" class="login-wrap hidden no-print">
-  <div class="card" style="max-width:400px;">
-    <div class="conf-badge">🛡 Admin Verification</div>
-    <p id="otpAdminEmailLabel" style="font-size:.82rem;color:var(--muted);margin:0 0 12px;text-align:center;font-weight:600;"></p>
+        <div id="otpMsg"></div>
+        <button class="btn btn-light" style="width:100%;justify-content:center;margin-top:10px;" onclick="backToLogin()">⬅ Back to Login</button>
+      </div>
 
-    <div class="seg-tabs">
-      <button type="button" class="seg-tab active" id="otpTabTotp" onclick="switchOtpMode('TOTP')">Authenticator</button>
-      <button type="button" class="seg-tab" id="otpTabEmail" onclick="switchOtpMode('EMAIL')">Email OTP</button>
-    </div>
-
-    <div id="otpPanelTotp" class="otp-box">
-      <div id="totpSetupWrap" class="hidden">
-        <button class="btn btn-outline" style="width:100%;margin-bottom:8px;" onclick="startTotpSetup()">Setup QR Code</button>
-        <div id="totpQrArea" class="hidden">
-          <div class="qr-wrap"><img id="totpQrImg" alt="QR Code" /></div>
-          <small style="display:block;word-break:break-all;font-size:.74rem;color:var(--muted);margin-bottom:6px;text-align:center;">Key: <b id="totpSecretText"></b></small>
+      <div class="credit-footer">
+        <div class="credit-title">Design &amp; Sponsor by</div>
+        <div class="credit-names">
+          <span>DESIGNER: <span class="credit-gold">KUMRA PREM KUMAR</span></span>
+          <span>SPONSOR BY: <span class="credit-gold">MESRAM GUNVANTH RAO</span></span>
         </div>
       </div>
-      <div id="totpVerifyWrap">
-        <input type="text" id="totpCodeInput" maxlength="6" placeholder="6-digit code" style="margin:2px 0 8px;text-align:center;font-size:1.1rem;letter-spacing:5px;font-weight:700;" />
-        <button class="btn" style="width:100%;" onclick="verifyAdminTotp()">Verify & Sign In</button>
-      </div>
     </div>
-
-    <div id="otpPanelEmail" class="otp-box hidden">
-      <button class="btn btn-outline" style="width:100%;margin-bottom:8px;" onclick="sendAdminEmailOtp()">Send Email OTP</button>
-      <input type="text" id="emailOtpInput" maxlength="8" placeholder="Enter OTP code" style="margin:2px 0 8px;text-align:center;font-size:1.05rem;letter-spacing:4px;font-weight:700;" />
-      <button class="btn" style="width:100%;" onclick="verifyAdminEmailOtp()">Verify Email OTP</button>
-    </div>
-
-    <p id="otpErr" style="color:var(--danger);font-size:.82rem;margin:4px 0 10px;text-align:center;font-weight:600;"></p>
-    <button class="btn btn-outline" style="width:100%;" onclick="cancelAdminOtp()">Back to Login</button>
   </div>
-</div>
 
-<!-- MAIN APP -->
-<div id="appScreen" class="hidden">
-  <header class="no-print">
-    <div>
-      <h1 data-i18n="appTitle">ASHA VILLAGE DATA ENTRY</h1>
-      <small id="roleBadge" style="opacity:.9;font-size:.78rem;"></small>
-    </div>
-    <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
-      <button class="btn btn-outline btn-sm" id="backHubBtn" onclick="backToHub()" style="display:none;">← Select Options</button>
-      <button class="btn btn-outline btn-sm" onclick="toggleLang()" id="langBtn2">తెలుగు</button>
-      <button class="btn btn-outline btn-sm admin-only" onclick="openAdminModal()">⚙ Admin Panel</button>
-      <button class="btn btn-outline btn-sm" onclick="syncCloudNow()">↻ Sync</button>
-      <button class="btn btn-danger btn-sm" onclick="logout()">Logout</button>
-    </div>
-  </header>
-
-  <!-- VIEW 1: SELECT OPTIONS HUB -->
-  <div id="hubView" class="container no-print">
-    <div class="hub-hero">
-      <div>
-        <h2 data-i18n="hubTitle">Select Filter Options</h2>
-        <p data-i18n="hubSub">Choose Village, Gender & Age group to view the full register.</p>
-      </div>
-      <div style="font-size:.82rem;background:rgba(255,255,255,.16);padding:7px 12px;border-radius:10px;">Online Mode</div>
-    </div>
-
-    <div id="hubStatsWrap" class="stats">
-      <div class="stat-box"><h2 id="hubStatTotal">0</h2><p id="hubStatLabel">Total (Aliguda & Jamguda)</p></div>
-      <div class="stat-box"><h2 id="hubStatMale">0</h2><p data-i18n="male">Male</p></div>
-      <div class="stat-box"><h2 id="hubStatFemale">0</h2><p data-i18n="female">Female</p></div>
-    </div>
-
-    <div class="hub-card">
-      <div class="hub-grid">
-        <div>
-          <label data-i18n="village">Village</label>
-          <select id="hubVillageSelect" onchange="onHubFilterChange()"></select>
+  <!-- MAIN APP VIEW -->
+  <div id="appView" class="hidden">
+    <header class="hero-header">
+      <div class="hero-inner">
+        <div class="brand-block">
+          <h1>
+            ASHA VILLAGE DATA ENTRY
+            <span class="online-tagline"><span class="online-dot"></span>OFFICIAL RECORD MANAGEMENT SYSTEM ONLINE</span>
+          </h1>
+          <div id="userBanner" style="font-size:12px;color:#F2D272;margin-top:4px;font-weight:700;"></div>
         </div>
-        <div>
-          <label data-i18n="gender">Gender</label>
-          <select id="hubGenderSelect" onchange="onHubFilterChange()">
+        <div class="header-actions">
+          <button class="btn btn-outline" onclick="goBackView()">⬅ Back</button>
+          <button class="btn btn-outline" onclick="shareWebsite()" title="Share Website Link">🔗 Share</button>
+          <button id="reportHeaderBtn" class="btn btn-gold hidden" onclick="openReportModal()">💬 Report any issue</button>
+          <button id="adminCreateBtn" class="btn btn-gold hidden" onclick="openCreateVillageUserModal()">➕ New Village &amp; ASHA ID</button>
+          <button id="adminColsBtn" class="btn btn-outline hidden" onclick="openColumnsModal()">🗂 Columns</button>
+          <button class="btn btn-outline" onclick="refreshAll()">↻ Refresh</button>
+          <button class="btn btn-danger" onclick="logout()">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="container">
+      <!-- Stylish Dashboard Cards -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-val" id="statTotal" style="color:#0E4D22;">0</div>
+          <div class="stat-lbl">Total Records</div>
+        </div>
+        <div class="stat-card male">
+          <div class="stat-val" id="statMale" style="color:#1565C0;">0</div>
+          <div class="stat-lbl">Male</div>
+        </div>
+        <div class="stat-card female">
+          <div class="stat-val" id="statFemale" style="color:#AD1457;">0</div>
+          <div class="stat-lbl">Female</div>
+        </div>
+        <div class="stat-card online hidden" id="statOnlineCard">
+          <div class="stat-val" id="statOnline" style="color:#F2D272;">0 Online</div>
+          <div class="stat-lbl">Active ASHA Users (Live)</div>
+        </div>
+      </div>
+
+      <!-- Filter & Search Card -->
+      <div class="card">
+        <div class="toolbar">
+          <div class="search-box">
+            <span>🔍</span>
+            <input id="searchInput" type="text" placeholder="Search Name, Family No, Mobile or Aadhaar..." oninput="renderTable()" />
+          </div>
+          <select id="villageFilter" onchange="renderTable()"></select>
+          <select id="genderFilter" onchange="renderTable()">
             <option value="ALL">All Genders</option>
             <option value="Male">Male</option>
             <option value="Female">Female</option>
           </select>
-        </div>
-        <div>
-          <label>Age From (Optional)</label>
-          <input type="number" id="hubMinAge" oninput="clearHubChips()" placeholder="e.g. 18" />
-        </div>
-        <div>
-          <label>Age To (Optional)</label>
-          <input type="number" id="hubMaxAge" oninput="clearHubChips()" placeholder="e.g. 60" />
+          <button id="addPersonBtn" class="btn btn-primary hidden" onclick="openPersonModal(null)">+ Add Person</button>
+          <button class="btn btn-gold" onclick="openPrintColumnModal()">🖨 Print / PDF</button>
+          <button class="btn btn-light" onclick="exportCsv()">⬇ CSV</button>
         </div>
       </div>
-      <div style="margin-top:4px;">
-        <label style="margin-bottom:6px;">Age Group</label>
-        <div class="chips" id="hubAgeChips"></div>
-      </div>
-      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap;">
-        <button class="btn btn-outline" onclick="resetHubFilters()">Reset</button>
-        <button class="btn" id="openListBtn" onclick="openPersonListView()" style="padding:10px 20px;font-size:.94rem;">View Person List →</button>
-      </div>
-    </div>
 
-    <div class="hub-card">
-      <h3 style="margin:0 0 10px;color:var(--primary);font-size:1rem;">Villages Directory</h3>
-      <div class="village-tiles" id="villageTiles"></div>
-    </div>
+      <!-- Record List Heading + Total Count -->
+      <div class="record-heading-bar">
+        <div class="record-heading-title">
+          <span>📋 Record List</span>
+          <span class="count-pill" id="recordListCount">0</span>
+        </div>
+        <div style="font-size:12px;font-weight:700;color:#0E4D22;">
+          Core 10 columns locked • Custom/optional columns configurable by Admin
+        </div>
+      </div>
 
-    <div class="credit-footer">
-      <span class="cf-item"><span class="cf-label">Designer</span> <span class="cf-name">KUMRA PREM KUMAR</span></span>
-      <span class="cf-dot">•</span>
-      <span class="cf-item"><span class="cf-label">Power by</span> <span class="cf-name">MESRAM GUNVANTH RAO</span></span>
+      <!-- Modern Table -->
+      <div class="table-wrap">
+        <table>
+          <thead id="tableHead"></thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="credit-footer">
+        <div class="credit-title">Design &amp; Sponsor by</div>
+        <div class="credit-names">
+          <span>DESIGNER: <span class="credit-gold">KUMRA PREM KUMAR</span></span>
+          <span>SPONSOR BY: <span class="credit-gold">MESRAM GUNVANTH RAO</span></span>
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- VIEW 2: FULL-SCREEN PERSON LIST -->
-  <div id="listView" class="container hidden">
-    <div class="print-header">
-      <h2>ASHA VILLAGE DATA ENTRY - OFFICIAL REGISTER</h2>
-      <small id="printMeta"></small>
-    </div>
-
-    <div class="stats no-print">
-      <div class="stat-box"><h2 id="statTotal">0</h2><p data-i18n="totalPersons">Total Persons</p></div>
-      <div class="stat-box"><h2 id="statMale">0</h2><p data-i18n="male">Male</p></div>
-      <div class="stat-box"><h2 id="statFemale">0</h2><p data-i18n="female">Female</p></div>
-      <div class="stat-box"><h2 id="statSelected">0</h2><p data-i18n="selectedPrint">Selected</p></div>
-    </div>
-
-    <div class="toolbar no-print">
-      <input type="text" id="searchInput" oninput="renderTable()" placeholder="Search Name, Family No, Aadhaar, Mobile..." />
-      <select id="villageFilter" onchange="renderTable()"></select>
-      <select id="genderFilter" onchange="renderTable()">
-        <option value="ALL">All Genders</option>
-        <option value="Male">Male</option>
-        <option value="Female">Female</option>
-      </select>
-      <input type="number" id="minAge" oninput="clearChips();renderTable()" placeholder="Min Age" style="max-width:85px;" />
-      <input type="number" id="maxAge" oninput="clearChips();renderTable()" placeholder="Max Age" style="max-width:85px;" />
-      <button class="btn btn-outline btn-sm" onclick="clearSelection()">Clear Sel</button>
-      <button class="btn btn-outline btn-sm admin-only" onclick="document.getElementById('csvFileInput').click()">📥 Import CSV</button>
-      <input type="file" id="csvFileInput" accept=".csv" class="hidden" onchange="importFromExcel(event)" />
-      <button class="btn btn-outline btn-sm" onclick="exportToExcel()" id="excelBtn">📊 Export CSV</button>
-      <select id="printScope" class="btn btn-outline btn-sm" style="width:auto;flex:0 0 auto;min-width:120px;">
-        <option value="ALL">Print All</option>
-        <option value="SELECTED">Print Selected</option>
-      </select>
-      <button class="btn btn-outline btn-sm" onclick="printSelectedRecords()">🖨 Print / PDF</button>
-      <button class="btn btn-sm admin-only" onclick="openPersonModal()" data-i18n="addRecord">+ Add Person</button>
-    </div>
-
-    <div class="chips no-print" id="ageChips"></div>
-
-    <div class="table-wrap">
-      <table>
-        <thead id="recordsHead"></thead>
-        <tbody id="recordsBody"></tbody>
-      </table>
-    </div>
-
-    <div class="print-signature">
-      <div class="sig-box">
-        <div class="sig-line"></div>
-        <div class="sig-name" id="printSigName">M.PARVATHI BAI (ASHA)</div>
-        <div class="sig-label">Signature</div>
+  <!-- MODAL: Print Column Selector -->
+  <div id="printModal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:480px;">
+      <div class="modal-head">
+        <span>🖨 Select PDF Print Columns</span>
+        <button class="btn btn-outline" style="padding:4px 10px;" onclick="closeModal('printModal')">✕</button>
       </div>
-    </div>
-
-    <div class="credit-footer no-print">
-      <span class="cf-item"><span class="cf-label">Designer</span> <span class="cf-name">KUMRA PREM KUMAR</span></span>
-      <span class="cf-dot">•</span>
-      <span class="cf-item"><span class="cf-label">Power by</span> <span class="cf-name">MESRAM GUNVANTH RAO</span></span>
-    </div>
-  </div>
-</div>
-
-<!-- ADD / EDIT PERSON MODAL -->
-<div id="personModal" class="modal hidden no-print">
-  <div class="modal-content">
-    <h3 style="color:var(--primary);margin-top:0;" id="personModalTitle">Add Person</h3>
-    <input type="hidden" id="editId" />
-    <label>Village</label>
-    <select id="pVillage" onchange="toggleCategoryField()"></select>
-    <label>Family Number (e.g., FAM-101)</label>
-    <input type="text" id="pFamily" placeholder="FAM-101" />
-    <label>Person Name</label>
-    <input type="text" id="pName" />
-    <label>Father / Husband Name</label>
-    <input type="text" id="pRelation" placeholder="Father or Husband Name" />
-    <label>Date of Birth</label>
-    <input type="date" id="pDob" onchange="previewAge()" />
-    <p id="agePreview" style="color:var(--primary);font-weight:700;font-size:.86rem;margin:-4px 0 8px;"></p>
-    <label>Gender</label>
-    <select id="pGender"><option value="Female">Female</option><option value="Male">Male</option></select>
-    <div id="pCategoryWrap" class="hidden">
-      <label data-i18n="category">Category</label>
-      <select id="pCategory">
-        <option value="">-- Select Category --</option>
-        <option value="ST">ST</option>
-        <option value="SC">SC</option>
-        <option value="BC">BC</option>
-        <option value="OC">OC</option>
-      </select>
-    </div>
-    <label>10-Digit Mobile</label>
-    <input type="text" id="pMobile" maxlength="10" />
-    <label>12-Digit Aadhaar</label>
-    <input type="text" id="pAadhaar" maxlength="12" />
-    <label>Health Symptoms</label>
-    <input type="text" id="pSymptoms" placeholder="e.g., Fever, Cough, BP" />
-    <label>Tablet Names</label>
-    <input type="text" id="pTablets" placeholder="e.g., Paracetamol, Iron" />
-    <div id="pCustomFieldsWrap"></div>
-    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px;">
-      <button class="btn btn-outline" onclick="closeModal('personModal')">Cancel</button>
-      <button class="btn" onclick="savePerson()">Save Record</button>
-    </div>
-  </div>
-</div>
-
-<!-- ADMIN MODAL -->
-<div id="adminModal" class="modal hidden no-print">
-  <div class="modal-content">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <h3 style="color:var(--primary);margin:0;">Admin Panel</h3>
-      <button class="btn btn-outline btn-sm" onclick="closeModal('adminModal')">Close</button>
-    </div>
-
-    <div class="seg-tabs">
-      <button type="button" class="seg-tab active" id="admTabVillages" onclick="switchAdminTab('villages')">Villages</button>
-      <button type="button" class="seg-tab" id="admTabColumns" onclick="switchAdminTab('columns')">Columns</button>
-      <button type="button" class="seg-tab" id="admTabUsers" onclick="switchAdminTab('users')">Users</button>
-      <button type="button" class="seg-tab" id="admTabSecurity" onclick="switchAdminTab('security')">Security</button>
-    </div>
-
-    <div id="admPanelVillages" class="admin-tab-panel">
-      <h4 style="margin:6px 0;" id="vilFormTitle">Add or Edit Village</h4>
-      <input type="hidden" id="editVilId" />
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <div style="flex:1;min-width:160px;">
-          <label>Village Name (English)</label>
-          <input type="text" id="newVilEn" placeholder="e.g., Jainoor" />
-        </div>
-        <div style="flex:1;min-width:160px;">
-          <label>గ్రామం పేరు (తెలుగు)</label>
-          <input type="text" id="newVilTe" placeholder="ఉదా: జైనూర్" />
+      <div class="modal-body">
+        <p style="font-size:12px;color:#4E6554;margin-top:0;">
+          <b>Fixed columns (always printed):</b> S.No, Village, Family, Person Name, Father / Husband, DOB, Age, Gender, Mobile, Aadhaar
+        </p>
+        <div id="printColsChecklist" style="margin-bottom:14px;"></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button class="btn btn-light" onclick="closeModal('printModal')">Cancel</button>
+          <button class="btn btn-primary" onclick="executePdfPrint()">Print PDF</button>
         </div>
       </div>
-
-      <div id="newVilSigWrap">
-        <label>PDF Signature Name (for new villages)</label>
-        <input type="text" id="newVilSig" placeholder="e.g., K.LAKSHMI (ASHA)" />
-        <p class="sig-hint">Shown in the Signature area when printing PDF for this village.</p>
-      </div>
-      <div id="baseVilSigLock" class="lock-note hidden">
-        PDF Signature locked for Aliguda &amp; Jamguda: M.PARVATHI BAI (ASHA)
-      </div>
-
-      <div id="newVilTypeWrap">
-        <label>Village Type</label>
-        <select id="newVilType">
-          <option value="temporary">Temporary (Delete Allowed)</option>
-          <option value="permanent">Permanent (Protected)</option>
-        </select>
-      </div>
-      <label style="display:flex;align-items:center;gap:8px;margin:4px 0 10px;color:var(--primary);">
-        <input type="checkbox" id="newVilHasCat" checked /> Enable Category Column (ST/SC/BC/OC)
-      </label>
-
-      <div style="background:#f9fbe7;padding:8px 10px;border-radius:8px;border:1px solid #dce775;margin-bottom:10px;">
-        <small style="font-weight:700;color:#33691e;">Optional: Create ASHA User ID for this Village</small>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
-          <input type="text" id="newVilUserId" placeholder="User ID" style="flex:1;min-width:130px;margin:0;" />
-          <input type="text" id="newVilUserPass" placeholder="Password (min 6)" style="flex:1;min-width:130px;margin:0;" />
-          <input type="text" id="newVilUserName" placeholder="ASHA Name" style="flex:1;min-width:130px;margin:0;" />
-        </div>
-      </div>
-
-      <div style="display:flex;gap:8px;margin-bottom:10px;">
-        <button class="btn" onclick="saveVillage()" id="saveVilBtn">+ Save Village</button>
-        <button class="btn btn-outline hidden" onclick="cancelEditVillage()" id="cancelVilBtn">Cancel Edit</button>
-      </div>
-
-      <details style="margin-bottom:10px;background:#f4fbf5;padding:8px 10px;border-radius:8px;border:1px solid #c8e6c9;">
-        <summary style="cursor:pointer;font-weight:600;color:var(--primary);font-size:.85rem;">+ Bulk Add Multiple Villages</summary>
-        <textarea id="bulkVillagesText" rows="2" placeholder="Enter village names separated by comma or new line" style="margin-top:6px;"></textarea>
-        <button class="btn btn-sm" onclick="bulkAddVillages()">Save All Villages</button>
-      </details>
-
-      <input type="text" id="searchVilAdmin" oninput="renderAdminPanel()" placeholder="Search village to Edit or Delete..." />
-      <div id="adminVillagesList" class="list-box"></div>
-    </div>
-
-    <div id="admPanelColumns" class="admin-tab-panel hidden">
-      <h4 style="margin:6px 0;">Custom Table &amp; PDF Columns</h4>
-      <p style="font-size:.8rem;color:var(--muted);margin:0 0 10px;">
-        Added columns automatically appear in Forms, Table View, CSV Export, and auto-scaled PDF prints.
-        Syncs across all devices via Supabase <b>custom_columns</b> table.
-      </p>
-      <div style="display:flex;gap:8px;margin-bottom:10px;">
-        <input type="text" id="newColNameInput" placeholder="e.g., Ration Card No, BP Status, Remarks" style="margin:0;flex:1;" />
-        <button class="btn" onclick="addCustomColumn()">+ Add Column</button>
-      </div>
-      <div id="adminColumnsList" class="list-box"></div>
-      <p id="colSyncNote" style="font-size:.76rem;color:var(--muted);margin:8px 0 0;"></p>
-    </div>
-
-    <div id="admPanelUsers" class="admin-tab-panel hidden">
-      <h4 style="margin:6px 0;">ASHA Accounts</h4>
-      <input type="text" id="newAnmId" placeholder="ASHA User ID (e.g., Jandaguda@ASHA)" />
-      <input type="text" id="newAnmPass" placeholder="Password (min 6; blank keeps existing)" />
-      <input type="text" id="newAnmName" placeholder="ASHA Staff Name" />
-      <input type="text" id="searchVilAssign" oninput="renderAdminPanel()" placeholder="Filter villages to assign..." />
-      <div id="vilCheckboxes" class="list-box" style="max-height:110px;margin-bottom:10px;"></div>
-      <button class="btn" onclick="saveAnmUser()" style="margin-bottom:10px;">Save / Update ASHA User</button>
-      <div id="usersList" class="list-box"></div>
-    </div>
-
-    <div id="admPanelSecurity" class="admin-tab-panel hidden">
-      <h4 style="margin:6px 0;">Security &amp; Session</h4>
-      <p style="font-size:.84rem;color:var(--muted);margin:4px 0 12px;">
-        Website lo auto-logout undadhu. Page reload chesthe <b>Admin</b> stay avutharu; <b>User</b> automatic ga logout avutharu.
-      </p>
-      <button class="btn btn-outline" onclick="resetAdminTotp()">Reset Google Authenticator (MFA)</button>
     </div>
   </div>
-</div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-const SB_URL = 'https://wmosxfyqgszxycrjygcn.supabase.co';
-const SB_KEY = 'sb_publishable_0l43HB3bGF_gdZsc7uupTw_3_FuIWQE';
-const cloud = window.supabase.createClient(SB_URL, SB_KEY);
+  <!-- MODAL: Admin New Village & ASHA User ID -->
+  <div id="villageUserModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <span>➕ Create New Village &amp; ASHA User ID</span>
+        <button class="btn btn-outline" style="padding:4px 10px;" onclick="closeModal('villageUserModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="row-2">
+          <div class="field"><label>Village Name (English)</label><input id="newVilEn" placeholder="e.g. Rampur" /></div>
+          <div class="field"><label>Village Name (Telugu)</label><input id="newVilTe" placeholder="ఉదా. రాంపూర్" /></div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label>PDF Signature Name (optional)</label><input id="newVilSig" placeholder="Default: M.PARVATHI BAI (ASHA)" /></div>
+          <div class="field" style="display:flex;align-items:center;gap:8px;padding-top:22px;">
+            <input id="newVilCat" type="checkbox" style="width:18px;height:18px;" />
+            <label style="margin:0;">Enable Category (ST/SC/BC/OC)</label>
+          </div>
+        </div>
+        <hr style="border:none;border-top:1px solid #DCEAE0;margin:14px 0;" />
+        <div class="row-2">
+          <div class="field"><label>ASHA User ID</label><input id="newAshaId" placeholder="e.g. rampur_asha" /></div>
+          <div class="field"><label>Password</label><input id="newAshaPass" type="text" placeholder="Password" /></div>
+        </div>
+        <div class="field"><label>ASHA Staff Name</label><input id="newAshaName" placeholder="Full name" /></div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="saveNewVillageAndUser()">Save Village &amp; ASHA User ID</button>
+        <div id="vuStatus"></div>
+        <hr style="border:none;border-top:1px solid #DCEAE0;margin:16px 0;" />
+        <h4 style="margin:0 0 8px;color:#0E4D22;">ASHA Users Online Status</h4>
+        <div id="adminUsersList"></div>
+      </div>
+    </div>
+  </div>
 
-const DEFAULT_OFFICIAL_SIGNATURE = 'M.PARVATHI BAI (ASHA)';
-const KEY_CUSTOM_COLS = 'asha_custom_columns_v1';
-const KEY_VIL_SIGS = 'asha_vil_sigs_v1';
-const KEY_REC_CF = 'asha_rec_cf_v1';
+  <!-- MODAL: Admin Manage Columns -->
+  <div id="columnsModal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:560px;">
+      <div class="modal-head">
+        <span>🗂 Manage Columns (Admin Only)</span>
+        <button class="btn btn-outline" style="padding:4px 10px;" onclick="closeModal('columnsModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:12px;background:#FFF8E1;border:1px solid #D4AF37;padding:8px;border-radius:10px;margin-top:0;">
+          <b>Locked core columns (cannot be deleted):</b> S.No, Village, Family, Person Name, Father / Husband, DOB, Age, Gender, Mobile, Aadhaar
+        </p>
+        <div style="display:flex;gap:8px;margin-bottom:12px;">
+          <input id="newColName" placeholder="New custom column (e.g. Ration Card, BP)" />
+          <button class="btn btn-primary" onclick="addCustomColumn()">+ Add</button>
+        </div>
+        <h4 style="margin:8px 0 4px;">Optional Default Columns</h4>
+        <div id="optionalDefaultCols"></div>
+        <h4 style="margin:12px 0 4px;">Custom Columns</h4>
+        <div id="customColsList"></div>
+      </div>
+    </div>
+  </div>
 
-let isTelugu = false;
-let currentUser = null;
-let activeAgeChip = { label:'All Ages', min:0, max:150 };
-let selectedIds = new Set();
-let selectedAssignVillages = new Set();
-let currentFilteredRecords = [];
-let customColumns = loadJson(KEY_CUSTOM_COLS, []);
-let cloudProfiles = [];
-let cloudChannel = null;
-let welcomeTimer = null;
-let isSavingPerson = false;
-let pendingAdminLogin = null;
-let activeTotpFactorId = null;
-let currentCaptcha = '';
+  <!-- MODAL: Report Any Issue Chat (Hidden for Jamguda & Aliguda Users) -->
+  <div id="reportModal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:580px;">
+      <div class="modal-head">
+        <span id="reportModalTitle">💬 Report any issue</span>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-outline" style="padding:4px 10px;" onclick="loadIssueReports()">↻</button>
+          <button class="btn btn-outline" style="padding:4px 10px;" onclick="closeModal('reportModal')">✕</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div id="reportThreadsBar" class="hidden" style="margin-bottom:8px;display:flex;flex-wrap:wrap;gap:6px;"></div>
+        <div id="chatBox" class="chat-box"></div>
+        <div style="display:flex;gap:8px;">
+          <input id="chatDraft" placeholder="Type your problem or message..." onkeydown="if(event.key==='Enter')sendReportMessage()" />
+          <button class="btn btn-primary" onclick="sendReportMessage()">Send ➤</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
-const agePresets = [
-  {label:'All Ages',min:0,max:150},{label:'0-5',min:0,max:5},{label:'6-14',min:6,max:14},
-  {label:'15-18',min:15,max:18},{label:'19-30',min:19,max:30},{label:'31-45',min:31,max:45},
-  {label:'46-60',min:46,max:60},{label:'Above 60',min:61,max:150}
-];
+  <!-- MODAL: Add / Edit Person (Admin) -->
+  <div id="personModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <span id="personModalTitle">Add Person</span>
+        <button class="btn btn-outline" style="padding:4px 10px;" onclick="closeModal('personModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="row-2">
+          <div class="field"><label>Village</label><select id="pVillage"></select></div>
+          <div class="field"><label>Family No</label><input id="pFamily" /></div>
+          <div class="field"><label>Person Name</label><input id="pName" /></div>
+          <div class="field"><label>Father / Husband</label><input id="pRelation" /></div>
+          <div class="field"><label>DOB</label><input id="pDob" type="date" /></div>
+          <div class="field"><label>Gender</label><select id="pGender"><option>Female</option><option>Male</option></select></div>
+          <div class="field"><label>Category</label><input id="pCategory" placeholder="ST/SC/BC/OC" /></div>
+          <div class="field"><label>Mobile (10 digits)</label><input id="pMobile" maxlength="10" /></div>
+          <div class="field"><label>Aadhaar (12 digits)</label><input id="pAadhaar" maxlength="12" /></div>
+          <div class="field"><label>Symptoms</label><input id="pSymptoms" /></div>
+          <div class="field"><label>Tablets</label><input id="pTablets" /></div>
+        </div>
+        <div id="pCustomFields" class="row-2"></div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+          <button class="btn btn-light" onclick="closeModal('personModal')">Cancel</button>
+          <button class="btn btn-primary" onclick="savePerson()">Save Record</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
-const i18n = {
-  en:{
-    appTitle:'ASHA VILLAGE DATA ENTRY',userId:'User ID',password:'Password',login:'Login',
-    captchaLabel:'Security Captcha',hubTitle:'Select Filter Options',
-    hubSub:'Choose Village, Gender & Age group to view the full register.',
-    totalPersons:'Total Persons',male:'Male',female:'Female',selectedPrint:'Selected',
-    addRecord:'+ Add Person',village:'Village',category:'Category'
-  },
-  te:{
-    appTitle:'ASHA గ్రామ డేటా ఎంట్రీ',userId:'యూజర్ ఐడి',password:'పాస్‌వర్డ్',login:'లాగిన్',
-    captchaLabel:'సెక్యూరిటీ క్యాప్చా',hubTitle:'ఫిల్టర్ ఎంపికలు',
-    hubSub:'పూర్తి రిజిస్టర్ చూడటానికి గ్రామం, లింగం & వయస్సు ఎంచుకోండి.',
-    totalPersons:'మొత్తం జనాభా',male:'పురుషులు',female:'స్త్రీలు',selectedPrint:'ఎంచుకున్నవి',
-    addRecord:'+ వ్యక్తిని చేర్చు',village:'గ్రామం',category:'కేటగిరీ'
-  }
-};
+  <div id="toast" class="toast hidden"></div>
 
-let db = loadJson('anm_web_db_v2', { villages:[], records:[] });
+  <script>
+    const SUPABASE_URL = "https://wmosxfyqgszxycrjygcn.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_0l43HB3bGF_gdZsc7uupTw_3_FuIWQE";
+    const SHARE_URL = "https://kumrapremkumar3002-a11y.github.io/village-data-anm/";
+    const DEFAULT_SIG = "M.PARVATHI BAI (ASHA)";
 
-function loadJson(key, fallback) {
-  try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
-  catch (_) { return fallback; }
-}
-function saveJson(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {} }
-function saveDb() { saveJson('anm_web_db_v2', db); }
-function esc(v) {
-  return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-}
-function isBaseProtectedVillage(v) {
-  if (!v) return false;
-  const en = (v.nameEn || '').trim().toLowerCase();
-  return en === 'aliguda' || en === 'jamguda';
-}
-function isProtectedVillage(v) {
-  return isBaseProtectedVillage(v) || Boolean(v && v.isPermanent);
-}
-function resolvedSignatureForVillage(v) {
-  if (!v || isBaseProtectedVillage(v)) return DEFAULT_OFFICIAL_SIGNATURE;
-  return (v.signatureName || '').trim() || DEFAULT_OFFICIAL_SIGNATURE;
-}
-function resolvedSignatureForRecords(targetRecords) {
-  const vFilter = document.getElementById('villageFilter')?.value || 'ALL';
-  if (vFilter !== 'ALL') return resolvedSignatureForVillage(db.villages.find(x => x.id === vFilter));
-  const uniq = [...new Set((targetRecords || []).map(r => r.villageId))];
-  if (uniq.length === 1) return resolvedSignatureForVillage(db.villages.find(x => x.id === uniq[0]));
-  return DEFAULT_OFFICIAL_SIGNATURE;
-}
-function isMissingTableErr(err) {
-  if (!err) return false;
-  const msg = String(err.message || err.details || err).toLowerCase();
-  return err.code === 'PGRST205' || err.code === '42P01' || msg.includes('does not exist') || msg.includes('could not find the table');
-}
-function formatAadhaar(num) {
-  const c = String(num || '').replace(/\D/g,'');
-  return c.length === 12 ? `${c.slice(0,4)}-${c.slice(4,8)}-${c.slice(8,12)}` : c;
-}
-function normalizeDobToISO(dobStr) {
-  const s = String(dobStr || '').trim();
-  if (!s) return '';
-  let m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
-  if (m) return `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
-  m = s.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
-  if (m) return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
-  return s;
-}
-function formatDobDDMMYYYY(dobStr) {
-  const iso = normalizeDobToISO(dobStr);
-  const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  return m ? `${m[3]}/${m[2]}/${m[1]}` : (dobStr || '');
-}
-function calcExactAge(dobStr) {
-  const iso = normalizeDobToISO(dobStr);
-  const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  const dob = m ? new Date(Number(m[1]), Number(m[2])-1, Number(m[3])) : new Date(dobStr);
-  const now = new Date();
-  if (isNaN(dob) || dob > now) return { years:0, text:'0' };
-  let years = now.getFullYear() - dob.getFullYear();
-  const md = now.getMonth() - dob.getMonth();
-  if (md < 0 || (md === 0 && now.getDate() < dob.getDate())) years--;
-  return { years, text:String(years) };
-}
-function loginIdToEmail(input) {
-  const raw = String(input || '').trim();
-  if (!raw) return '';
-  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw)) return raw.toLowerCase();
-  if (raw.includes('@')) return `${raw.toLowerCase()}.local`;
-  return `${raw.toLowerCase()}@asha.local`;
-}
-function displayLoginId(stored) {
-  return String(stored || '').replace(/\.local$/i,'').replace(/@asha$/i,'');
-}
-function getAllowedVillages() {
-  if (!currentUser) return [];
-  if (currentUser.role === 'ADMIN') return db.villages;
-  if (Array.isArray(currentUser.villages) && currentUser.villages.length > 0) {
-    return db.villages.filter(v => currentUser.villages.includes(v.id));
-  }
-  return db.villages.filter(v => !v.hasCategory);
-}
-function shouldShowCategoryColumn() {
-  const vFilter = document.getElementById('villageFilter')?.value || 'ALL';
-  if (vFilter && vFilter !== 'ALL') {
-    const sel = db.villages.find(v => v.id === vFilter);
-    return Boolean(sel && sel.hasCategory);
-  }
-  return getAllowedVillages().some(v => v.hasCategory);
-}
-function showWelcome(subText) {
-  const t = document.getElementById('welcomeToast');
-  document.getElementById('welcomeSub').innerText = subText || '';
-  t.classList.remove('hidden');
-  if (welcomeTimer) clearTimeout(welcomeTimer);
-  welcomeTimer = setTimeout(() => t.classList.add('hidden'), 3500);
-}
-function showCloudError(err, prefix='') {
-  console.error(prefix, err);
-  alert((prefix ? prefix + '\n' : '') + (err?.message || String(err)));
-}
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-/* ---- Captcha ---- */
-function generateCaptcha() {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  let code = '';
-  for (let i = 0; i < 5; i++) code += chars[Math.floor(Math.random() * chars.length)];
-  currentCaptcha = code;
-  const input = document.getElementById('captchaInput');
-  if (input) input.value = '';
-  const canvas = document.getElementById('captchaCanvas');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = '#eff7ef';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  for (let i = 0; i < 32; i++) {
-    ctx.fillStyle = i % 2 === 0 ? 'rgba(25,91,29,0.22)' : 'rgba(76,175,80,0.28)';
-    ctx.beginPath();
-    ctx.arc(Math.random() * canvas.width, Math.random() * canvas.height, 1.4, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  for (let i = 0; i < 4; i++) {
-    ctx.strokeStyle = 'rgba(25,91,29,0.28)';
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.moveTo(Math.random() * 40, Math.random() * canvas.height);
-    ctx.lineTo(canvas.width - Math.random() * 40, Math.random() * canvas.height);
-    ctx.stroke();
-  }
-  for (let i = 0; i < code.length; i++) {
-    ctx.save();
-    ctx.translate(22 + i * 32, 28 + (Math.random() * 6 - 3));
-    ctx.rotate((Math.random() * 24 - 12) * Math.PI / 180);
-    ctx.font = 'bold 23px monospace';
-    ctx.fillStyle = i % 2 === 0 ? '#195b1d' : '#2e5f32';
-    ctx.fillText(code[i], 0, 0);
-    ctx.restore();
-  }
-}
-
-/* ---- Language ---- */
-function toggleLang() {
-  isTelugu = !isTelugu;
-  document.getElementById('langBtn1').innerText = isTelugu ? 'English' : 'తెలుగు';
-  document.getElementById('langBtn2').innerText = isTelugu ? 'English' : 'తెలుగు';
-  const dict = isTelugu ? i18n.te : i18n.en;
-  document.querySelectorAll('[data-i18n]').forEach(el => {
-    const k = el.getAttribute('data-i18n');
-    if (dict[k]) el.innerText = dict[k];
-  });
-  if (currentUser) { renderHub(); renderTable(); }
-}
-
-/* ---- OTP & Admin Tabs ---- */
-function switchOtpMode(mode) {
-  const isTotp = mode === 'TOTP';
-  document.getElementById('otpTabTotp').classList.toggle('active', isTotp);
-  document.getElementById('otpTabEmail').classList.toggle('active', !isTotp);
-  document.getElementById('otpPanelTotp').classList.toggle('hidden', !isTotp);
-  document.getElementById('otpPanelEmail').classList.toggle('hidden', isTotp);
-  document.getElementById('otpErr').innerText = '';
-}
-function switchAdminTab(tab) {
-  const map = { villages:'Villages', columns:'Columns', users:'Users', security:'Security' };
-  Object.entries(map).forEach(([k, label]) => {
-    document.getElementById('admTab' + label).classList.toggle('active', k === tab);
-    document.getElementById('admPanel' + label).classList.toggle('hidden', k !== tab);
-  });
-  renderAdminPanel();
-}
-function openAdminModal() {
-  if (currentUser?.role !== 'ADMIN') return;
-  selectedAssignVillages.clear();
-  switchAdminTab('villages');
-  document.getElementById('adminModal').classList.remove('hidden');
-}
-function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
-
-/* ---- Cloud Fetch & Realtime ---- */
-async function fetchCustomColumnsCloud() {
-  try {
-    const { data, error } = await cloud
-      .from('custom_columns')
-      .select('name,sort_order')
-      .order('sort_order', { ascending:true })
-      .order('name', { ascending:true });
-    if (error) return null;
-    const cols = [];
-    (data || []).forEach(row => {
-      const n = String(row.name || '').trim();
-      if (n && !cols.some(x => x.toLowerCase() === n.toLowerCase())) cols.push(n);
-    });
-    return cols;
-  } catch (_) { return null; }
-}
-
-async function fetchCloudData() {
-  const [vRes, rRes, cloudCols] = await Promise.all([
-    cloud.from('villages').select('*').order('name_en'),
-    cloud.from('records').select('*').order('family').limit(10000),
-    fetchCustomColumnsCloud()
-  ]);
-  if (vRes.error) throw vRes.error;
-  if (rRes.error) throw rRes.error;
-
-  const localSigs = loadJson(KEY_VIL_SIGS, {});
-  const localFields = loadJson(KEY_REC_CF, {});
-
-  db.villages = (vRes.data || []).map(v => {
-    const base = { id:v.id, nameEn:v.name_en, nameTe:v.name_te || v.name_en, hasCategory:Boolean(v.has_category), isPermanent:Boolean(v.is_permanent) };
-    const sig = isBaseProtectedVillage(base)
-      ? DEFAULT_OFFICIAL_SIGNATURE
-      : (String(v.signature_name || '').trim() || localSigs[v.id] || '');
-    return { ...base, signatureName:sig };
-  });
-
-  db.records = (rRes.data || []).map(r => {
-    const merged = { ...(localFields[r.id] || {}) };
-    if (r.custom_fields && typeof r.custom_fields === 'object') {
-      Object.entries(r.custom_fields).forEach(([k, val]) => {
-        if (val != null && String(val).trim() !== '') merged[k] = String(val);
-      });
-    }
-    return {
-      id:r.id, villageId:r.village_id, family:r.family || '', name:r.name || '', relation:r.relation || '',
-      dob:r.dob || '', gender:r.gender || '', category:r.category || '', mobile:r.mobile || '', aadhaar:r.aadhaar || '',
-      symptoms:r.health_symptoms ?? r.symptoms ?? '', tablets:r.tablet_names ?? r.tablets ?? '',
-      customFields:merged
+    let captchaCode = "";
+    let state = {
+      session: null,
+      profile: null,
+      pendingAuth: null,
+      totpFactorId: null,
+      villages: [],
+      records: [],
+      profiles: [],
+      customColumns: JSON.parse(localStorage.getItem("asha_custom_cols") || "[]"),
+      hiddenOptional: new Set(JSON.parse(localStorage.getItem("asha_hidden_opt") || "[]")),
+      reports: [],
+      selectedThreadUserId: null,
+      editingRecordId: null
     };
-  });
 
-  const note = document.getElementById('colSyncNote');
-  if (cloudCols !== null) {
-    customColumns = cloudCols;
-    saveJson(KEY_CUSTOM_COLS, customColumns);
-    if (note) note.innerText = 'Cloud Sync: Active (Supabase custom_columns table)';
-  } else if (note) {
-    note.innerText = 'Cloud Sync: Local mode (run Supabase SQL to create custom_columns table)';
-  }
+    let emailOtpTimer = null, qrTimer = null, heartbeatTimer = null;
 
-  if (currentUser?.role === 'ADMIN') {
-    const pRes = await cloud.from('profiles').select('*').neq('role', 'ADMIN');
-    if (!pRes.error) cloudProfiles = pRes.data || [];
-  }
-  saveDb();
-  populateVillageSelectors();
-  renderHub();
-  renderTable();
-  if (!document.getElementById('adminModal').classList.contains('hidden')) renderAdminPanel();
-}
+    // Matching original App Captcha design (#E8F5E9 -> #D7ECD9, #81C784 border, 28 dots, 4 lines, tilted chars)
+    function refreshCaptcha() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      captchaCode = Array.from({ length: 5 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+      const canvas = document.getElementById("captchaCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
 
-async function syncCloudNow() {
-  try { await fetchCloudData(); showWelcome(isTelugu ? 'డేటా అప్‌డేట్ అయింది' : 'Synced latest cloud data'); }
-  catch (e) { showCloudError(e, 'Sync failed.'); }
-}
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, "#E8F5E9");
+      grad.addColorStop(1, "#D7ECD9");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
 
-async function startRealtime() {
-  if (cloudChannel) await cloud.removeChannel(cloudChannel);
-  cloudChannel = cloud.channel('asha-village-live')
-    .on('postgres_changes', { event:'*', schema:'public', table:'villages' }, () => fetchCloudData().catch(console.error))
-    .on('postgres_changes', { event:'*', schema:'public', table:'records' }, () => fetchCloudData().catch(console.error))
-    .on('postgres_changes', { event:'*', schema:'public', table:'custom_columns' }, () => fetchCloudData().catch(console.error))
-    .subscribe();
-}
+      const palette = ["#1B5E20", "#0D47A1", "#4A148C", "#BF360C", "#004D40"];
 
-/* ---- Auth (No auto-logout on website) ---- */
-async function finishLoginSession(loginData) {
-  const { uid, email, profile, displayRole } = loginData;
-  const assignedVils = Array.isArray(profile.assigned_villages)
-    ? profile.assigned_villages
-    : (Array.isArray(profile.villages) ? profile.villages : null);
-  currentUser = {
-    id:uid, email, role:profile.role,
-    name:profile.full_name || displayLoginId(profile.login_id),
-    villages:profile.role === 'ADMIN' ? null : assignedVils
-  };
-  pendingAdminLogin = null;
-  activeTotpFactorId = null;
-
-  document.getElementById('loginScreen').classList.add('hidden');
-  document.getElementById('adminOtpScreen').classList.add('hidden');
-  document.getElementById('appScreen').classList.remove('hidden');
-  document.getElementById('roleBadge').innerText = `${displayRole} • ${currentUser.name} • Online`;
-  document.querySelectorAll('.admin-only').forEach(el => { el.style.display = profile.role === 'ADMIN' ? '' : 'none'; });
-
-  showWelcome(`${currentUser.name} (${displayRole})`);
-  backToHub();
-  await fetchCloudData();
-  await startRealtime();
-}
-
-async function openAdminOtpStep(loginData) {
-  pendingAdminLogin = loginData;
-  activeTotpFactorId = null;
-  document.getElementById('otpErr').innerText = '';
-  document.getElementById('totpCodeInput').value = '';
-  document.getElementById('emailOtpInput').value = '';
-  document.getElementById('totpQrArea').classList.add('hidden');
-  document.getElementById('otpAdminEmailLabel').innerText = loginData.email;
-  switchOtpMode('TOTP');
-  try {
-    const { data: fData } = await cloud.auth.mfa.listFactors();
-    const verified = (fData?.totp || []).find(f => f.status === 'verified');
-    if (verified) {
-      activeTotpFactorId = verified.id;
-      document.getElementById('totpSetupWrap').classList.add('hidden');
-      document.getElementById('totpVerifyWrap').classList.remove('hidden');
-    } else {
-      document.getElementById('totpSetupWrap').classList.remove('hidden');
-      document.getElementById('totpVerifyWrap').classList.add('hidden');
-    }
-  } catch (_) {
-    document.getElementById('totpSetupWrap').classList.remove('hidden');
-    document.getElementById('totpVerifyWrap').classList.add('hidden');
-  }
-  document.getElementById('loginScreen').classList.add('hidden');
-  document.getElementById('adminOtpScreen').classList.remove('hidden');
-}
-
-async function startTotpSetup() {
-  const errBox = document.getElementById('otpErr');
-  errBox.style.color = '#555'; errBox.innerText = 'Generating QR code...';
-  try {
-    const { data: fData } = await cloud.auth.mfa.listFactors();
-    for (const f of (fData?.totp || [])) {
-      if (f.status !== 'verified') await cloud.auth.mfa.unenroll({ factorId:f.id });
-    }
-    const { data: enData, error } = await cloud.auth.mfa.enroll({ factorType:'totp', friendlyName:'ASHA Admin Authenticator' });
-    if (error) throw error;
-    activeTotpFactorId = enData.id;
-    document.getElementById('totpQrImg').src = enData.totp.qr_code;
-    document.getElementById('totpSecretText').innerText = enData.totp.secret;
-    document.getElementById('totpQrArea').classList.remove('hidden');
-    document.getElementById('totpVerifyWrap').classList.remove('hidden');
-    errBox.innerText = '';
-  } catch (e) { errBox.style.color = '#c62828'; errBox.innerText = e.message || 'QR setup failed'; }
-}
-
-async function verifyAdminTotp() {
-  if (!pendingAdminLogin) return;
-  const code = document.getElementById('totpCodeInput').value.replace(/\D/g,'');
-  const errBox = document.getElementById('otpErr');
-  if (!activeTotpFactorId) { errBox.style.color = '#c62828'; errBox.innerText = 'Setup QR code first.'; return; }
-  if (code.length !== 6) { errBox.style.color = '#c62828'; errBox.innerText = 'Enter a valid 6-digit code.'; return; }
-  errBox.style.color = '#555'; errBox.innerText = 'Verifying...';
-  try {
-    const { data: chData, error: chErr } = await cloud.auth.mfa.challenge({ factorId:activeTotpFactorId });
-    if (chErr) throw chErr;
-    const { error: verErr } = await cloud.auth.mfa.verify({ factorId:activeTotpFactorId, challengeId:chData.id, code });
-    if (verErr) throw verErr;
-    errBox.innerText = '';
-    await finishLoginSession(pendingAdminLogin);
-  } catch (_) { errBox.style.color = '#c62828'; errBox.innerText = 'Invalid or expired code.'; }
-}
-
-async function sendAdminEmailOtp() {
-  if (!pendingAdminLogin) return;
-  const errBox = document.getElementById('otpErr');
-  errBox.style.color = '#555'; errBox.innerText = 'Sending OTP...';
-  try {
-    const { error } = await cloud.auth.signInWithOtp({ email:pendingAdminLogin.email, options:{ shouldCreateUser:false } });
-    if (error) throw error;
-    errBox.style.color = '#195b1d'; errBox.innerText = 'OTP sent to your email.';
-  } catch (e) { errBox.style.color = '#c62828'; errBox.innerText = e.message || 'Failed to send OTP.'; }
-}
-
-async function verifyAdminEmailOtp() {
-  if (!pendingAdminLogin) return;
-  const token = document.getElementById('emailOtpInput').value.trim();
-  const errBox = document.getElementById('otpErr');
-  if (!token) { errBox.style.color = '#c62828'; errBox.innerText = 'Enter the OTP code.'; return; }
-  errBox.style.color = '#555'; errBox.innerText = 'Verifying...';
-  try {
-    const { error } = await cloud.auth.verifyOtp({ email:pendingAdminLogin.email, token, type:'email' });
-    if (error) throw error;
-    errBox.innerText = '';
-    await finishLoginSession(pendingAdminLogin);
-  } catch (_) { errBox.style.color = '#c62828'; errBox.innerText = 'Invalid or expired OTP.'; }
-}
-
-async function cancelAdminOtp() {
-  pendingAdminLogin = null; activeTotpFactorId = null;
-  try { await cloud.auth.signOut(); } catch (_) {}
-  document.getElementById('adminOtpScreen').classList.add('hidden');
-  document.getElementById('loginScreen').classList.remove('hidden');
-  generateCaptcha();
-}
-
-async function handleLogin() {
-  const rawUser = document.getElementById('loginUser').value.trim();
-  const email = loginIdToEmail(rawUser);
-  const password = document.getElementById('loginPass').value;
-  const captchaVal = (document.getElementById('captchaInput').value || '').trim().toUpperCase();
-  const errBox = document.getElementById('loginErr');
-
-  if (!email || !password) {
-    errBox.innerText = isTelugu ? 'యూజర్ ఐడి మరియు పాస్‌వర్డ్ నమోదు చేయండి.' : 'Enter User ID and Password.';
-    return;
-  }
-  if (!captchaVal || captchaVal !== currentCaptcha) {
-    errBox.innerText = isTelugu ? 'తప్పు క్యాప్చా కోడ్. మళ్లీ ప్రయత్నించండి.' : 'Invalid Captcha code. Please try again.';
-    generateCaptcha();
-    return;
-  }
-
-  errBox.innerText = 'Signing in...';
-  try {
-    const { data, error } = await cloud.auth.signInWithPassword({ email, password });
-    if (error) throw error;
-    const uid = data.user.id;
-    const { data:profile, error:pErr } = await cloud.from('profiles').select('*').eq('id', uid).single();
-    if (pErr) throw new Error('Profile not found.');
-    if (!profile.active) throw new Error(isTelugu ? 'ఈ ఖాతా inactive లో ఉంది.' : 'This account is inactive.');
-    if (!['ADMIN','ANM','ASHA'].includes(profile.role)) throw new Error('Invalid account role.');
-    const displayRole = profile.role === 'ANM' ? 'ASHA' : profile.role;
-    errBox.innerText = '';
-    document.getElementById('loginPass').value = '';
-    if (profile.role === 'ADMIN') await openAdminOtpStep({ uid, email, profile, displayRole });
-    else await finishLoginSession({ uid, email, profile, displayRole });
-  } catch (e) {
-    errBox.innerText = e.message || 'Login failed';
-    generateCaptcha();
-    try { await cloud.auth.signOut(); } catch (_) {}
-  }
-}
-
-async function logout(msg = '') {
-  if (cloudChannel) { try { await cloud.removeChannel(cloudChannel); } catch (_) {} cloudChannel = null; }
-  try { await cloud.auth.signOut(); } catch (_) {}
-  currentUser = null; selectedIds.clear(); cloudProfiles = []; pendingAdminLogin = null; activeTotpFactorId = null;
-  document.getElementById('appScreen').classList.add('hidden');
-  document.getElementById('adminOtpScreen').classList.add('hidden');
-  document.getElementById('loginScreen').classList.remove('hidden');
-  document.getElementById('loginErr').innerText = msg || '';
-  generateCaptcha();
-}
-
-async function resetAdminTotp() {
-  if (currentUser?.role !== 'ADMIN') return;
-  if (!confirm('Reset Google Authenticator? You will need to scan a new QR code on next login.')) return;
-  try {
-    const { data: fData, error } = await cloud.auth.mfa.listFactors();
-    if (error) throw error;
-    for (const f of (fData?.totp || [])) {
-      const { error: uErr } = await cloud.auth.mfa.unenroll({ factorId:f.id });
-      if (uErr) throw uErr;
-    }
-    alert('Authenticator reset successfully.');
-  } catch (e) { showCloudError(e, 'Reset failed.'); }
-}
-
-/* ---- Hub & Navigation ---- */
-function populateVillageSelectors() {
-  const allowed = getAllowedVillages();
-  const optionsHtml = allowed.length === 1
-    ? `<option value="${esc(allowed[0].id)}">${esc(isTelugu ? allowed[0].nameTe : allowed[0].nameEn)}</option>`
-    : `<option value="ALL">${isTelugu ? 'అన్ని గ్రామాలు' : 'All Assigned Villages'} (${allowed.length})</option>` +
-      allowed.map(v => `<option value="${esc(v.id)}">${esc(isTelugu ? v.nameTe : v.nameEn)}</option>`).join('');
-
-  ['hubVillageSelect','villageFilter'].forEach(id => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    const prev = el.value;
-    el.innerHTML = optionsHtml;
-    if ([...el.options].some(o => o.value === prev)) el.value = prev;
-  });
-}
-
-function renderAgeChips(containerId, isHub) {
-  const el = document.getElementById(containerId);
-  if (!el) return;
-  el.innerHTML = agePresets.map((c, idx) =>
-    `<button type="button" class="chip ${c.label === activeAgeChip.label ? 'active' : ''}" onclick="selectAgeChip(${idx},${isHub})">${esc(c.label)}</button>`
-  ).join('');
-}
-
-function selectAgeChip(idx, isHub) {
-  activeAgeChip = agePresets[idx];
-  document.getElementById(isHub ? 'hubMinAge' : 'minAge').value = '';
-  document.getElementById(isHub ? 'hubMaxAge' : 'maxAge').value = '';
-  renderAgeChips('hubAgeChips', true);
-  renderAgeChips('ageChips', false);
-  if (!isHub) renderTable();
-}
-function clearHubChips() { document.querySelectorAll('#hubAgeChips .chip').forEach(c => c.classList.remove('active')); }
-function clearChips() { document.querySelectorAll('#ageChips .chip').forEach(c => c.classList.remove('active')); }
-
-function renderHub() {
-  populateVillageSelectors();
-  renderAgeChips('hubAgeChips', true);
-  const allowed = getAllowedVillages();
-  const selVil = document.getElementById('hubVillageSelect')?.value || 'ALL';
-  const baseVils = allowed.filter(v => isBaseProtectedVillage(v));
-  const statsWrap = document.getElementById('hubStatsWrap');
-  let showStats = false;
-  let targetIds = [];
-  if (selVil === 'ALL' && baseVils.length > 0) {
-    showStats = true;
-    targetIds = baseVils.map(v => v.id);
-    document.getElementById('hubStatLabel').innerText = 'Total (Aliguda & Jamguda)';
-  } else if (selVil !== 'ALL') {
-    const vObj = allowed.find(v => v.id === selVil);
-    if (vObj && isBaseProtectedVillage(vObj)) {
-      showStats = true;
-      targetIds = [vObj.id];
-      document.getElementById('hubStatLabel').innerText = `Total (${isTelugu ? vObj.nameTe : vObj.nameEn})`;
-    }
-  }
-  statsWrap.classList.toggle('hidden', !showStats);
-  if (showStats) {
-    const subset = db.records.filter(r => targetIds.includes(r.villageId));
-    document.getElementById('hubStatTotal').innerText = subset.length;
-    document.getElementById('hubStatMale').innerText = subset.filter(r => r.gender === 'Male').length;
-    document.getElementById('hubStatFemale').innerText = subset.filter(r => r.gender === 'Female').length;
-  }
-
-  document.getElementById('villageTiles').innerHTML = allowed.map(v => {
-    const isBase = isBaseProtectedVillage(v);
-    const cnt = isBase ? db.records.filter(r => r.villageId === v.id).length : null;
-    return `<div class="vil-tile" data-vid="${esc(v.id)}" onclick="quickOpenVillage(this.dataset.vid)">
-      <b>${esc(isTelugu ? v.nameTe : v.nameEn)}</b>
-      <small>${isBase ? `${cnt} records` : 'Tap to view counts & list →'}</small>
-    </div>`;
-  }).join('');
-}
-
-function onHubFilterChange() { renderHub(); }
-function resetHubFilters() {
-  activeAgeChip = agePresets[0];
-  document.getElementById('hubGenderSelect').value = 'ALL';
-  document.getElementById('hubMinAge').value = '';
-  document.getElementById('hubMaxAge').value = '';
-  const allowed = getAllowedVillages();
-  document.getElementById('hubVillageSelect').value = allowed.length === 1 ? allowed[0].id : 'ALL';
-  renderHub();
-}
-function openPersonListView() {
-  document.getElementById('villageFilter').value = document.getElementById('hubVillageSelect').value;
-  document.getElementById('genderFilter').value = document.getElementById('hubGenderSelect').value;
-  document.getElementById('minAge').value = document.getElementById('hubMinAge').value;
-  document.getElementById('maxAge').value = document.getElementById('hubMaxAge').value;
-  document.getElementById('hubView').classList.add('hidden');
-  document.getElementById('listView').classList.remove('hidden');
-  document.getElementById('backHubBtn').style.display = '';
-  renderAgeChips('ageChips', false);
-  renderTable();
-}
-function quickOpenVillage(vilId) {
-  document.getElementById('hubVillageSelect').value = vilId;
-  document.getElementById('hubGenderSelect').value = 'ALL';
-  document.getElementById('hubMinAge').value = '';
-  document.getElementById('hubMaxAge').value = '';
-  activeAgeChip = agePresets[0];
-  openPersonListView();
-}
-function backToHub() {
-  document.getElementById('listView').classList.add('hidden');
-  document.getElementById('hubView').classList.remove('hidden');
-  document.getElementById('backHubBtn').style.display = 'none';
-  renderHub();
-}
-
-/* ---- Person Table, CSV & PDF Print ---- */
-function toggleRowSelect(id, cb) { cb.checked ? selectedIds.add(id) : selectedIds.delete(id); renderTable(); }
-function toggleSelectAll(master) {
-  if (master.checked) currentFilteredRecords.forEach(r => selectedIds.add(r.id));
-  else currentFilteredRecords.forEach(r => selectedIds.delete(r.id));
-  renderTable();
-}
-function clearSelection() { selectedIds.clear(); renderTable(); }
-
-function renderTable() {
-  const allowedIds = getAllowedVillages().map(v => v.id);
-  const vFilter = document.getElementById('villageFilter')?.value || 'ALL';
-  const gFilter = document.getElementById('genderFilter')?.value || 'ALL';
-  const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
-  const qDigits = q.replace(/\D/g,'');
-  const minA = parseInt(document.getElementById('minAge')?.value);
-  const maxA = parseInt(document.getElementById('maxAge')?.value);
-  const showCat = shouldShowCategoryColumn();
-  const isAdmin = currentUser?.role === 'ADMIN';
-
-  const headCols = [
-    `<th class="no-print" style="width:36px;text-align:center;"><input type="checkbox" id="selectAllBox" onchange="toggleSelectAll(this)" /></th>`,
-    `<th class="col-sno">S.No</th>`,
-    `<th>${isTelugu ? 'గ్రామం' : 'Village'}</th>`,
-    `<th>${isTelugu ? 'కుటుంబం నం' : 'Family No'}</th>`,
-    `<th>${isTelugu ? 'వ్యక్తి పేరు' : 'Person Name'}</th>`,
-    `<th>Father / Husband</th>`,
-    `<th>DOB</th>`,
-    `<th class="col-age">${isTelugu ? 'వయస్సు' : 'Age'}</th>`,
-    `<th>${isTelugu ? 'లింగం' : 'Gender'}</th>`
-  ];
-  if (showCat) headCols.push(`<th>${isTelugu ? 'కేటగిరీ' : 'Category'}</th>`);
-  headCols.push(`<th>Mobile</th>`, `<th>Aadhaar</th>`, `<th>Symptoms</th>`, `<th>Tablets</th>`);
-  customColumns.forEach(col => headCols.push(`<th>${esc(col)}</th>`));
-  if (isAdmin) headCols.push(`<th class="no-print">Actions</th>`);
-  document.getElementById('recordsHead').innerHTML = `<tr>${headCols.join('')}</tr>`;
-
-  currentFilteredRecords = db.records.filter(r => {
-    if (!allowedIds.includes(r.villageId)) return false;
-    if (vFilter !== 'ALL' && r.villageId !== vFilter) return false;
-    if (gFilter !== 'ALL' && r.gender !== gFilter) return false;
-    if (q) {
-      const mText = r.name.toLowerCase().includes(q) || r.family.toLowerCase().includes(q) ||
-        (r.relation || '').toLowerCase().includes(q) ||
-        (qDigits.length >= 3 && (r.aadhaar.includes(qDigits) || r.mobile.includes(qDigits)));
-      if (!mText) return false;
-    }
-    const age = calcExactAge(r.dob).years;
-    if (!isNaN(minA) || !isNaN(maxA)) {
-      const low = isNaN(minA) ? 0 : minA, high = isNaN(maxA) ? 150 : maxA;
-      if (age < low || age > high) return false;
-    } else if (age < activeAgeChip.min || age > activeAgeChip.max) return false;
-    return true;
-  }).sort((a,b) => {
-    const fA = (a.family || '').trim(), fB = (b.family || '').trim();
-    if (!fA && fB) return 1; if (fA && !fB) return -1;
-    const cmp = fA.localeCompare(fB, undefined, { numeric:true, sensitivity:'base' });
-    return cmp !== 0 ? cmp : (a.villageId || '').localeCompare(b.villageId || '');
-  });
-
-  document.getElementById('statTotal').innerText = currentFilteredRecords.length;
-  document.getElementById('statMale').innerText = currentFilteredRecords.filter(x => x.gender === 'Male').length;
-  document.getElementById('statFemale').innerText = currentFilteredRecords.filter(x => x.gender === 'Female').length;
-  document.getElementById('statSelected').innerText = selectedIds.size;
-
-  document.getElementById('recordsBody').innerHTML = currentFilteredRecords.map((r, i) => {
-    const isChecked = selectedIds.has(r.id);
-    const vil = db.villages.find(v => v.id === r.villageId);
-    const vilName = vil ? (isTelugu ? vil.nameTe : vil.nameEn) : r.villageId;
-    const cf = r.customFields || {};
-    const customCells = customColumns.map(c => `<td>${esc(cf[c] || '')}</td>`).join('');
-    const catCell = showCat ? `<td><b>${esc(r.category || '')}</b></td>` : '';
-    const actions = isAdmin
-      ? `<td class="no-print" style="white-space:nowrap;">
-          <button class="btn btn-outline btn-sm" data-id="${esc(r.id)}" onclick="openPersonModal(this.dataset.id)">Edit</button>
-          <button class="btn btn-danger btn-sm" data-id="${esc(r.id)}" onclick="deletePerson(this.dataset.id)">Del</button>
-        </td>` : '';
-    return `<tr data-id="${esc(r.id)}" class="${isChecked ? 'selected-row' : ''}">
-      <td class="no-print" style="text-align:center;"><input type="checkbox" ${isChecked ? 'checked' : ''} data-id="${esc(r.id)}" onchange="toggleRowSelect(this.dataset.id,this)" /></td>
-      <td class="col-sno sno-cell">${i+1}</td>
-      <td>${esc(vilName)}</td>
-      <td><b>${esc(r.family)}</b></td>
-      <td><b>${esc(r.name)}</b></td>
-      <td>${esc(r.relation || '')}</td>
-      <td>${esc(formatDobDDMMYYYY(r.dob))}</td>
-      <td class="col-age" style="color:var(--primary);font-weight:700;">${esc(calcExactAge(r.dob).text)}</td>
-      <td>${esc(r.gender)}</td>
-      ${catCell}
-      <td>${esc(r.mobile)}</td>
-      <td><b>${esc(formatAadhaar(r.aadhaar))}</b></td>
-      <td>${esc(r.symptoms || '')}</td>
-      <td>${esc(r.tablets || '')}</td>
-      ${customCells}
-      ${actions}
-    </tr>`;
-  }).join('');
-
-  const allBox = document.getElementById('selectAllBox');
-  if (allBox) allBox.checked = currentFilteredRecords.length > 0 && currentFilteredRecords.every(r => selectedIds.has(r.id));
-  const excelBtn = document.getElementById('excelBtn');
-  if (excelBtn) excelBtn.innerText = selectedIds.size > 0 ? `📊 Export CSV (${selectedIds.size})` : '📊 Export CSV';
-}
-
-function printSelectedRecords() {
-  const scope = document.getElementById('printScope').value;
-  const onlySelected = scope === 'SELECTED';
-  if (onlySelected && selectedIds.size === 0) { alert('Please select records first.'); return; }
-  const target = onlySelected ? currentFilteredRecords.filter(r => selectedIds.has(r.id)) : currentFilteredRecords;
-  let sn = 1;
-  document.querySelectorAll('#recordsBody tr').forEach(row => {
-    const show = !onlySelected || selectedIds.has(row.getAttribute('data-id'));
-    if (show) { row.classList.remove('hide-on-print'); row.querySelector('.sno-cell').innerText = sn++; }
-    else row.classList.add('hide-on-print');
-  });
-  document.getElementById('printMeta').innerText = `Date: ${new Date().toLocaleDateString('en-IN')} | Printed Records: ${target.length}`;
-  document.getElementById('printSigName').innerText = resolvedSignatureForRecords(target);
-  document.body.classList.remove('print-dense', 'print-ultra');
-  if (customColumns.length >= 4) document.body.classList.add('print-ultra');
-  else if (customColumns.length >= 1) document.body.classList.add('print-dense');
-  window.print();
-  document.body.classList.remove('print-dense', 'print-ultra');
-  renderTable();
-}
-
-function csvCell(v) { return `"${String(v ?? '').replace(/"/g,'""')}"`; }
-function exportToExcel() {
-  const target = selectedIds.size > 0 ? currentFilteredRecords.filter(r => selectedIds.has(r.id)) : currentFilteredRecords;
-  if (!target.length) { alert('No records available to export.'); return; }
-  const showCat = shouldShowCategoryColumn();
-  const headers = ['S.No','Village','Family No','Person Name','Father / Husband','DOB','Age','Gender'];
-  if (showCat) headers.push('Category');
-  headers.push('Mobile','Aadhaar Number','Health Symptoms','Tablet Names', ...customColumns);
-  const rows = [headers.map(csvCell).join(',')];
-  target.forEach((r, idx) => {
-    const vil = db.villages.find(v => v.id === r.villageId);
-    const vn = vil ? (isTelugu ? vil.nameTe : vil.nameEn) : r.villageId;
-    const cf = r.customFields || {};
-    const vals = [idx+1, vn, r.family, r.name, r.relation||'', formatDobDDMMYYYY(r.dob), calcExactAge(r.dob).text, r.gender];
-    if (showCat) vals.push(r.category||'');
-    vals.push(r.mobile, formatAadhaar(r.aadhaar), r.symptoms||'', r.tablets||'');
-    customColumns.forEach(c => vals.push(cf[c] || ''));
-    rows.push(vals.map(csvCell).join(','));
-  });
-  const blob = new Blob(['\uFEFF' + rows.join('\n')], { type:'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = `ASHA_Data_${new Date().toISOString().slice(0,10)}.csv`;
-  document.body.appendChild(a); a.click(); document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-}
-
-function parseCsvLine(line) {
-  const res = []; let cur = '', inQ = false;
-  for (let i = 0; i < line.length; i++) {
-    const ch = line[i];
-    if (ch === '"') { if (inQ && line[i+1] === '"') { cur += '"'; i++; } else inQ = !inQ; }
-    else if (ch === ',' && !inQ) { res.push(cur.trim()); cur = ''; }
-    else cur += ch;
-  }
-  res.push(cur.trim());
-  return res;
-}
-
-async function importFromExcel(event) {
-  if (currentUser?.role !== 'ADMIN') return;
-  const file = event.target.files[0]; if (!file) return;
-  const lines = (await file.text()).split(/\r?\n/).filter(x => x.trim());
-  if (lines.length < 2) { event.target.value = ''; return; }
-  const hCols = parseCsvLine(lines[0]).map(h => h.toLowerCase());
-  const catIdx = hCols.findIndex(h => h.includes('category') || h.includes('కేటగిరీ'));
-  const villageRows = [], recordRows = [];
-  try {
-    for (let i = 1; i < lines.length; i++) {
-      const cols = parseCsvLine(lines[i]);
-      if (cols.length < 9) continue;
-      const hasCat = catIdx >= 0;
-      const hasRel = cols.length >= (hasCat ? 11 : 10);
-      const vn = cols[1];
-      let v = db.villages.find(x => x.nameEn.toLowerCase() === vn.toLowerCase() || x.nameTe === vn);
-      if (!v) {
-        v = { id:'V'+Date.now()+'_'+i, nameEn:vn, nameTe:vn, hasCategory:hasCat, isPermanent:false, signatureName:'' };
-        db.villages.push(v);
-        villageRows.push({ id:v.id, name_en:v.nameEn, name_te:v.nameTe, has_category:hasCat, is_permanent:false });
+      // Subtle noise dots (28)
+      for (let i = 0; i < 28; i++) {
+        ctx.beginPath();
+        ctx.fillStyle = palette[Math.floor(Math.random() * palette.length)] + "38";
+        ctx.arc(Math.random() * w, Math.random() * h, Math.random() * 1.8 + 0.9, 0, Math.PI * 2);
+        ctx.fill();
       }
-      const relIdx = hasRel ? 4 : -1, dobIdx = hasRel ? 5 : 4, genderIdx = hasRel ? 7 : 6;
-      const mobIdx = hasCat ? (hasRel ? 9 : 8) : (hasRel ? 8 : 7), aadIdx = mobIdx + 1;
-      const aad = (cols[aadIdx] || '').replace(/\D/g,''), mob = (cols[mobIdx] || '').replace(/\D/g,'');
-      if (aad.length === 12 && mob.length === 10) {
-        const rec = {
-          id:'R'+Date.now()+'_'+i, village_id:v.id, family:cols[2]||'', name:cols[3]||'',
-          relation:relIdx >= 0 ? (cols[relIdx]||'') : '', dob:normalizeDobToISO(cols[dobIdx]||'') || null,
-          gender:cols[genderIdx]||'', mobile:mob, aadhaar:aad,
-          health_symptoms:cols[aadIdx+1]||'', tablet_names:cols[aadIdx+2]||''
-        };
-        if (hasCat && cols[catIdx]) rec.category = cols[catIdx];
-        recordRows.push(rec);
+
+      // Crossing interference lines (4)
+      for (let i = 0; i < 4; i++) {
+        ctx.beginPath();
+        ctx.strokeStyle = palette[Math.floor(Math.random() * palette.length)] + "47";
+        ctx.lineWidth = 1.6;
+        ctx.moveTo(0, Math.random() * h);
+        ctx.lineTo(w, Math.random() * h);
+        ctx.stroke();
       }
+
+      // Slightly tilted characters
+      const slotW = (w - 16) / captchaCode.length;
+      ctx.font = "800 21px monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      for (let i = 0; i < captchaCode.length; i++) {
+        const cx = 8 + slotW * i + slotW / 2;
+        const cy = h / 2 + (Math.random() - 0.5) * 8;
+        const angle = ((Math.random() - 0.5) * 26 * Math.PI) / 180;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(angle);
+        ctx.fillStyle = palette[Math.floor(Math.random() * palette.length)];
+        ctx.fillText(captchaCode[i], 0, 0);
+        ctx.restore();
+      }
+
+      const inp = document.getElementById("captchaInput");
+      if (inp) inp.value = "";
     }
-    if (villageRows.length) await upsertVillagesSafe(villageRows);
-    if (recordRows.length) await upsertRecordsSafe(recordRows);
-    await fetchCloudData();
-    alert(`${recordRows.length} records imported online.`);
-  } catch (e) { showCloudError(e, 'CSV import failed.'); }
-  event.target.value = '';
-}
 
-async function upsertRecordsSafe(rows) {
-  let payload = rows.map(r => ({ ...r }));
-  for (let i = 0; i < 3; i++) {
-    const { error } = await cloud.from('records').upsert(payload);
-    if (!error) return true;
-    const msg = String(error.message || '').toLowerCase();
-    let stripped = false;
-    if (msg.includes('custom_fields')) { payload.forEach(r => delete r.custom_fields); stripped = true; }
-    if (msg.includes('category')) { payload.forEach(r => delete r.category); stripped = true; }
-    if (!stripped) throw error;
-  }
-  return false;
-}
-async function upsertVillagesSafe(rows) {
-  let payload = rows.map(r => ({ ...r }));
-  for (let i = 0; i < 3; i++) {
-    const { error } = await cloud.from('villages').upsert(payload);
-    if (!error) return true;
-    const msg = String(error.message || '').toLowerCase();
-    let stripped = false;
-    if (msg.includes('signature_name')) { payload.forEach(r => delete r.signature_name); stripped = true; }
-    if (msg.includes('has_category')) { payload.forEach(r => delete r.has_category); stripped = true; }
-    if (msg.includes('is_permanent')) { payload.forEach(r => delete r.is_permanent); stripped = true; }
-    if (!stripped) throw error;
-  }
-  return false;
-}
-
-/* ---- Person CRUD ---- */
-function toggleCategoryField() {
-  const vil = db.villages.find(v => v.id === document.getElementById('pVillage').value);
-  const wrap = document.getElementById('pCategoryWrap');
-  if (vil && vil.hasCategory) wrap.classList.remove('hidden');
-  else { wrap.classList.add('hidden'); document.getElementById('pCategory').value = ''; }
-}
-function previewAge() {
-  const d = document.getElementById('pDob').value;
-  document.getElementById('agePreview').innerText = `DOB: ${formatDobDDMMYYYY(d)} | Age: ${calcExactAge(d).text}`;
-}
-function openPersonModal(id = null) {
-  if (currentUser?.role !== 'ADMIN') return;
-  document.getElementById('pVillage').innerHTML = db.villages.map(v => `<option value="${esc(v.id)}">${esc(v.nameEn)} (${esc(v.nameTe)})</option>`).join('');
-  let cfValues = {};
-  if (id) {
-    const r = db.records.find(x => x.id === id); if (!r) return;
-    cfValues = r.customFields || {};
-    document.getElementById('personModalTitle').innerText = 'Edit Record';
-    document.getElementById('editId').value = r.id;
-    document.getElementById('pVillage').value = r.villageId;
-    document.getElementById('pFamily').value = r.family;
-    document.getElementById('pName').value = r.name;
-    document.getElementById('pRelation').value = r.relation || '';
-    document.getElementById('pDob').value = normalizeDobToISO(r.dob);
-    document.getElementById('pGender').value = r.gender;
-    document.getElementById('pCategory').value = r.category || '';
-    document.getElementById('pMobile').value = r.mobile;
-    document.getElementById('pAadhaar').value = r.aadhaar;
-    document.getElementById('pSymptoms').value = r.symptoms || '';
-    document.getElementById('pTablets').value = r.tablets || '';
-  } else {
-    document.getElementById('personModalTitle').innerText = 'Add Person';
-    document.getElementById('editId').value = '';
-    const vf = document.getElementById('villageFilter').value;
-    if (vf && vf !== 'ALL') document.getElementById('pVillage').value = vf;
-    document.getElementById('pFamily').value = 'FAM-';
-    document.getElementById('pName').value = '';
-    document.getElementById('pRelation').value = '';
-    document.getElementById('pDob').value = '1995-01-01';
-    document.getElementById('pCategory').value = '';
-    document.getElementById('pMobile').value = '';
-    document.getElementById('pAadhaar').value = '';
-    document.getElementById('pSymptoms').value = '';
-    document.getElementById('pTablets').value = '';
-  }
-  document.getElementById('pCustomFieldsWrap').innerHTML = customColumns.map((col, idx) =>
-    `<label>${esc(col)}</label><input type="text" class="custom-field-input" data-col-idx="${idx}" value="${esc(cfValues[col] || '')}" placeholder="Enter ${esc(col)}" />`
-  ).join('');
-  toggleCategoryField(); previewAge();
-  document.getElementById('personModal').classList.remove('hidden');
-}
-
-async function savePerson() {
-  if (currentUser?.role !== 'ADMIN' || isSavingPerson) return;
-  const editId = document.getElementById('editId').value;
-  const id = editId || 'R' + Date.now();
-  const aadhaar = document.getElementById('pAadhaar').value.replace(/\D/g,'');
-  const mobile = document.getElementById('pMobile').value.replace(/\D/g,'');
-  const name = document.getElementById('pName').value.trim();
-  if (!name || aadhaar.length !== 12 || mobile.length !== 10) {
-    alert('Enter Name, 10-digit Mobile, and 12-digit Aadhaar.'); return;
-  }
-  isSavingPerson = true;
-  try {
-    if (aadhaar !== '000000000000') {
-      const localDup = db.records.find(r => r.id !== editId && (r.aadhaar || '').replace(/\D/g,'') === aadhaar);
-      if (localDup) { alert(`Already Exist! (${localDup.name} - ${formatAadhaar(aadhaar)})`); return; }
-      const { data: ex } = await cloud.from('records').select('id,name').eq('aadhaar', aadhaar);
-      const cloudDup = (ex || []).find(r => r.id !== editId);
-      if (cloudDup) { alert(`Already Exist! (${cloudDup.name} - ${formatAadhaar(aadhaar)})`); return; }
-    }
-    const vId = document.getElementById('pVillage').value;
-    const vil = db.villages.find(v => v.id === vId);
-    const category = (vil && vil.hasCategory) ? document.getElementById('pCategory').value : '';
-    const customFields = {};
-    document.querySelectorAll('.custom-field-input').forEach(inp => {
-      const col = customColumns[Number(inp.dataset.colIdx)];
-      const val = inp.value.trim();
-      if (col && val) customFields[col] = val;
-    });
-    const localFields = loadJson(KEY_REC_CF, {});
-    if (Object.keys(customFields).length > 0) localFields[id] = customFields;
-    else delete localFields[id];
-    saveJson(KEY_REC_CF, localFields);
-
-    const row = {
-      id, village_id:vId, family:document.getElementById('pFamily').value.trim().toUpperCase(),
-      name, relation:document.getElementById('pRelation').value.trim(),
-      dob:normalizeDobToISO(document.getElementById('pDob').value) || null,
-      gender:document.getElementById('pGender').value, mobile, aadhaar,
-      health_symptoms:document.getElementById('pSymptoms').value.trim(),
-      tablet_names:document.getElementById('pTablets').value.trim()
+    const isBaseVillage = (v) => {
+      if (!v) return false;
+      const n = (v.name_en || "").trim().toLowerCase();
+      return n === "aliguda" || n === "jamguda";
     };
-    if (category) row.category = category;
-    if (Object.keys(customFields).length > 0) row.custom_fields = customFields;
-    await upsertRecordsSafe([row]);
-    await fetchCloudData();
-    closeModal('personModal');
-  } catch (e) { showCloudError(e, 'Record save failed.'); }
-  finally { isSavingPerson = false; }
-}
+    const isAdmin = () => (state.profile?.role || "").toUpperCase() === "ADMIN";
+    const getAllowedVillages = () => {
+      if (isAdmin()) return state.villages;
+      const assigned = state.profile?.assigned_villages;
+      if (Array.isArray(assigned) && assigned.length > 0) return state.villages.filter(v => assigned.includes(v.id));
+      return state.villages.filter(v => !v.has_category);
+    };
+    const canUserReportIssue = () => {
+      if (isAdmin()) return false;
+      const allowed = getAllowedVillages();
+      return allowed.length > 0 && allowed.every(v => !isBaseVillage(v));
+    };
+    const loginIdToEmail = (raw) => {
+      const s = raw.trim();
+      if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s)) return s.toLowerCase();
+      return s.includes("@") ? s.toLowerCase() + ".local" : s.toLowerCase() + "@asha.local";
+    };
+    const esc = (s) => String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    const toast = (m) => {
+      const el = document.getElementById("toast");
+      el.textContent = m; el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 3000);
+    };
+    const closeModal = (id) => document.getElementById(id).classList.add("hidden");
+    const calcAge = (dob) => {
+      if (!dob) return 0;
+      const d = new Date(dob);
+      if (isNaN(d)) return 0;
+      const now = new Date();
+      let age = now.getFullYear() - d.getFullYear();
+      const m = now.getMonth() - d.getMonth();
+      if (m < 0 || (m === 0 && now.getDate() < d.getDate())) age--;
+      return Math.max(0, age);
+    };
+    const isOnlineNow = (iso) => {
+      if (!iso) return false;
+      const diff = Date.now() - new Date(iso).getTime();
+      return diff >= -30000 && diff <= 120000;
+    };
 
-async function deletePerson(id) {
-  if (currentUser?.role !== 'ADMIN' || !confirm('Delete this record?')) return;
-  try {
-    const { data, error } = await cloud.from('records').delete().eq('id', id).select('id');
-    if (error) throw error;
-    if (!data || !data.length) throw new Error('Delete permission denied by Supabase RLS.');
-    const localFields = loadJson(KEY_REC_CF, {});
-    delete localFields[id];
-    saveJson(KEY_REC_CF, localFields);
-    selectedIds.delete(id);
-    await fetchCloudData();
-  } catch (e) { showCloudError(e, 'Delete failed.'); }
-}
-
-/* ---- Admin: Custom Columns CRUD + Supabase Sync ---- */
-async function addCustomColumn() {
-  if (currentUser?.role !== 'ADMIN') return;
-  const inp = document.getElementById('newColNameInput');
-  const name = inp.value.trim();
-  if (!name) { alert('Enter a column name.'); return; }
-  if (customColumns.some(c => c.toLowerCase() === name.toLowerCase())) {
-    alert(`Column "${name}" already exists.`); return;
-  }
-  const sortOrder = customColumns.length;
-  customColumns = [...customColumns, name];
-  saveJson(KEY_CUSTOM_COLS, customColumns);
-  inp.value = '';
-  renderAdminPanel(); renderTable();
-
-  try {
-    const { error } = await cloud.from('custom_columns').upsert({ name, sort_order:sortOrder }, { onConflict:'name' });
-    if (error && !isMissingTableErr(error)) throw error;
-    if (error) alert(`Column "${name}" saved locally (run Supabase SQL for cloud sync).`);
-  } catch (e) { showCloudError(e, `Column "${name}" saved locally; cloud sync failed.`); }
-}
-
-async function renameCustomColumnByIndex(idx) {
-  if (currentUser?.role !== 'ADMIN') return;
-  const oldName = customColumns[idx]; if (!oldName) return;
-  const rawNew = prompt(`Rename column "${oldName}" to:`, oldName);
-  if (rawNew == null) return;
-  const newName = rawNew.trim();
-  if (!newName) { alert('Enter a valid column name.'); return; }
-  if (newName.toLowerCase() !== oldName.toLowerCase() && customColumns.some(c => c.toLowerCase() === newName.toLowerCase())) {
-    alert(`Column "${newName}" already exists.`); return;
-  }
-  customColumns = customColumns.map((c, i) => i === idx ? newName : c);
-  saveJson(KEY_CUSTOM_COLS, customColumns);
-
-  const localFields = loadJson(KEY_REC_CF, {});
-  const changedRows = [];
-  db.records.forEach(r => {
-    const cf = { ...(r.customFields || {}) };
-    if (oldName in cf) {
-      const val = cf[oldName]; delete cf[oldName];
-      if (val) cf[newName] = val;
-      r.customFields = cf; localFields[r.id] = cf;
-      changedRows.push({
-        id:r.id, village_id:r.villageId, family:r.family, name:r.name, relation:r.relation||'',
-        dob:normalizeDobToISO(r.dob)||null, gender:r.gender, mobile:r.mobile, aadhaar:r.aadhaar,
-        health_symptoms:r.symptoms||'', tablet_names:r.tablets||'',
-        ...(r.category ? { category:r.category } : {}),
-        custom_fields:cf
-      });
+    async function shareWebsite() {
+      const text = `ASHA VILLAGE DATA ENTRY\nOFFICIAL RECORD MANAGEMENT SYSTEM ONLINE\n${SHARE_URL}`;
+      if (navigator.share) {
+        try { await navigator.share({ title: "ASHA VILLAGE DATA ENTRY", text, url: SHARE_URL }); return; } catch (_) {}
+      }
+      try { await navigator.clipboard.writeText(SHARE_URL); toast("Website link copied!"); }
+      catch (_) { prompt("Copy website link:", SHARE_URL); }
     }
-  });
-  saveJson(KEY_REC_CF, localFields);
-  saveDb(); renderAdminPanel(); renderTable();
 
-  try {
-    const { error: uErr } = await cloud.from('custom_columns').upsert({ name:newName, sort_order:idx }, { onConflict:'name' });
-    if (uErr && !isMissingTableErr(uErr)) throw uErr;
-    if (!uErr && oldName.toLowerCase() !== newName.toLowerCase()) {
-      const { error: dErr } = await cloud.from('custom_columns').delete().eq('name', oldName);
-      if (dErr && !isMissingTableErr(dErr)) throw dErr;
-    }
-    if (changedRows.length) await upsertRecordsSafe(changedRows);
-  } catch (e) { showCloudError(e, 'Renamed locally; cloud sync failed.'); }
-}
-
-async function deleteCustomColumnByIndex(idx) {
-  if (currentUser?.role !== 'ADMIN') return;
-  const colName = customColumns[idx];
-  if (!colName || !confirm(`Remove column "${colName}" and its values?`)) return;
-  customColumns = customColumns.filter((_, i) => i !== idx);
-  saveJson(KEY_CUSTOM_COLS, customColumns);
-
-  const localFields = loadJson(KEY_REC_CF, {});
-  const changedRows = [];
-  db.records.forEach(r => {
-    const cf = { ...(r.customFields || {}) };
-    if (colName in cf) {
-      delete cf[colName]; r.customFields = cf;
-      if (Object.keys(cf).length) localFields[r.id] = cf;
-      else delete localFields[r.id];
-      changedRows.push({
-        id:r.id, village_id:r.villageId, family:r.family, name:r.name, relation:r.relation||'',
-        dob:normalizeDobToISO(r.dob)||null, gender:r.gender, mobile:r.mobile, aadhaar:r.aadhaar,
-        health_symptoms:r.symptoms||'', tablet_names:r.tablets||'',
-        ...(r.category ? { category:r.category } : {}),
-        custom_fields:cf
-      });
-    }
-  });
-  saveJson(KEY_REC_CF, localFields);
-  saveDb(); renderAdminPanel(); renderTable();
-
-  try {
-    const { error } = await cloud.from('custom_columns').delete().eq('name', colName);
-    if (error && !isMissingTableErr(error)) throw error;
-    if (changedRows.length) await upsertRecordsSafe(changedRows);
-  } catch (e) { showCloudError(e, 'Removed locally; cloud sync failed.'); }
-}
-
-/* ---- Admin: Villages & Users ---- */
-function toggleAssignVil(id, box) { box.checked ? selectedAssignVillages.add(id) : selectedAssignVillages.delete(id); }
-
-async function createOrUpdateCloudUser(rawUserId, password, fullName, villageIds) {
-  const email = loginIdToEmail(rawUserId);
-  if (!email) throw new Error('Enter User ID.');
-  const { error } = await cloud.rpc('admin_create_asha_user', {
-    p_email:email, p_password:password || '', p_name:fullName || rawUserId, p_villages:villageIds
-  });
-  if (error) throw error;
-  return `User (${rawUserId}) saved & linked!`;
-}
-
-function editVillage(id) {
-  if (currentUser?.role !== 'ADMIN') return;
-  const v = db.villages.find(x => x.id === id); if (!v) return;
-  document.getElementById('editVilId').value = v.id;
-  document.getElementById('newVilEn').value = v.nameEn;
-  document.getElementById('newVilTe').value = v.nameTe;
-  document.getElementById('newVilHasCat').checked = Boolean(v.hasCategory);
-  if (isBaseProtectedVillage(v)) {
-    document.getElementById('newVilTypeWrap').classList.add('hidden');
-    document.getElementById('newVilSigWrap').classList.add('hidden');
-    document.getElementById('baseVilSigLock').classList.remove('hidden');
-    document.getElementById('newVilSig').value = DEFAULT_OFFICIAL_SIGNATURE;
-  } else {
-    document.getElementById('newVilTypeWrap').classList.remove('hidden');
-    document.getElementById('newVilSigWrap').classList.remove('hidden');
-    document.getElementById('baseVilSigLock').classList.add('hidden');
-    document.getElementById('newVilType').value = v.isPermanent ? 'permanent' : 'temporary';
-    document.getElementById('newVilSig').value = v.signatureName || '';
-  }
-  document.getElementById('vilFormTitle').innerText = 'Edit Village';
-  document.getElementById('saveVilBtn').innerText = 'Update Village';
-  document.getElementById('cancelVilBtn').classList.remove('hidden');
-}
-
-function cancelEditVillage() {
-  document.getElementById('editVilId').value = '';
-  document.getElementById('newVilEn').value = '';
-  document.getElementById('newVilTe').value = '';
-  document.getElementById('newVilSig').value = '';
-  document.getElementById('newVilHasCat').checked = true;
-  document.getElementById('newVilTypeWrap').classList.remove('hidden');
-  document.getElementById('newVilSigWrap').classList.remove('hidden');
-  document.getElementById('baseVilSigLock').classList.add('hidden');
-  document.getElementById('newVilType').value = 'temporary';
-  document.getElementById('newVilUserId').value = '';
-  document.getElementById('newVilUserPass').value = '';
-  document.getElementById('newVilUserName').value = '';
-  document.getElementById('vilFormTitle').innerText = 'Add or Edit Village';
-  document.getElementById('saveVilBtn').innerText = '+ Save Village';
-  document.getElementById('cancelVilBtn').classList.add('hidden');
-}
-
-async function saveVillage() {
-  if (currentUser?.role !== 'ADMIN') return;
-  const editId = document.getElementById('editVilId').value;
-  const en = document.getElementById('newVilEn').value.trim();
-  const te = document.getElementById('newVilTe').value.trim() || en;
-  if (!en) { alert('Enter Village Name (English).'); return; }
-  const hasCat = document.getElementById('newVilHasCat').checked;
-  const existingVil = editId ? db.villages.find(v => v.id === editId) : null;
-  const isBase = isBaseProtectedVillage(existingVil) || en.toLowerCase() === 'aliguda' || en.toLowerCase() === 'jamguda';
-  const isPerm = isBase ? false : (document.getElementById('newVilType').value === 'permanent');
-  const finalSig = isBase ? DEFAULT_OFFICIAL_SIGNATURE : document.getElementById('newVilSig').value.trim();
-  const vilId = editId || 'V' + Date.now();
-
-  const localSigs = loadJson(KEY_VIL_SIGS, {});
-  localSigs[vilId] = finalSig;
-  saveJson(KEY_VIL_SIGS, localSigs);
-
-  const row = { id:vilId, name_en:en, name_te:te, has_category:hasCat, is_permanent:isPerm };
-  if (finalSig) row.signature_name = finalSig;
-  try {
-    await upsertVillagesSafe([row]);
-    const uId = document.getElementById('newVilUserId').value.trim();
-    const uPass = document.getElementById('newVilUserPass').value.trim();
-    const uName = document.getElementById('newVilUserName').value.trim() || `${en} ASHA`;
-    if (uId) await createOrUpdateCloudUser(uId, uPass, uName, [vilId]);
-    await fetchCloudData();
-    cancelEditVillage();
-    renderAdminPanel();
-    alert(`Village (${en}) saved!`);
-  } catch (e) { showCloudError(e, 'Village/User save failed.'); }
-}
-
-async function bulkAddVillages() {
-  if (currentUser?.role !== 'ADMIN') return;
-  const hasCat = document.getElementById('newVilHasCat').checked;
-  const isPerm = document.getElementById('newVilType').value === 'permanent';
-  const sig = document.getElementById('newVilSig').value.trim();
-  const names = document.getElementById('bulkVillagesText').value.split(/[\n,]+/).map(x => x.trim()).filter(Boolean);
-  const localSigs = loadJson(KEY_VIL_SIGS, {});
-  const rows = names
-    .filter(n => !db.villages.some(v => v.nameEn.toLowerCase() === n.toLowerCase()))
-    .map((n, i) => {
-      const id = 'V' + Date.now() + '_' + i;
-      const isBase = n.toLowerCase() === 'aliguda' || n.toLowerCase() === 'jamguda';
-      const fSig = isBase ? DEFAULT_OFFICIAL_SIGNATURE : sig;
-      localSigs[id] = fSig;
-      return { id, name_en:n, name_te:n, has_category:hasCat, is_permanent:isPerm, ...(fSig ? { signature_name:fSig } : {}) };
-    });
-  if (!rows.length) { alert('No new villages to add.'); return; }
-  saveJson(KEY_VIL_SIGS, localSigs);
-  try {
-    await upsertVillagesSafe(rows);
-    document.getElementById('bulkVillagesText').value = '';
-    await fetchCloudData();
-    alert(`${rows.length} villages added online!`);
-  } catch (e) { showCloudError(e, 'Bulk add failed.'); }
-}
-
-async function deleteVillage(id) {
-  if (currentUser?.role !== 'ADMIN') return;
-  const v = db.villages.find(x => x.id === id);
-  if (isProtectedVillage(v)) { alert('Protected / Permanent village cannot be deleted.'); return; }
-  if (db.records.some(r => r.villageId === id)) { alert('Remove or move records from this village first.'); return; }
-  if (!confirm(`Delete village "${v.nameEn}"?`)) return;
-  try {
-    const { error } = await cloud.from('villages').delete().eq('id', id);
-    if (error) throw error;
-    await fetchCloudData();
-  } catch (e) { showCloudError(e, 'Village delete failed.'); }
-}
-
-function renderAdminPanel() {
-  const qVil = (document.getElementById('searchVilAdmin')?.value || '').toLowerCase();
-  const filteredVils = db.villages.filter(v => v.nameEn.toLowerCase().includes(qVil) || v.nameTe.toLowerCase().includes(qVil));
-  document.getElementById('adminVillagesList').innerHTML = !filteredVils.length
-    ? '<small style="color:#777;">No villages found.</small>'
-    : filteredVils.map((v, idx) => {
-      const catBadge = v.hasCategory ? `<span class="badge badge-green">ST/SC/BC/OC</span>` : '';
-      const typeBadge = isBaseProtectedVillage(v)
-        ? `<span class="badge badge-green">Core</span>`
-        : (v.isPermanent ? `<span class="badge badge-red">Permanent</span>` : `<span class="badge badge-gray">Temporary</span>`);
-      return `<div class="list-row">
-        <div>
-          <b>${idx+1}. ${esc(v.nameEn)}</b> (${esc(v.nameTe)}) ${catBadge}${typeBadge}
-          <div style="font-size:.75rem;color:var(--muted);">Sign: ${esc(resolvedSignatureForVillage(v))}</div>
-        </div>
-        <div style="display:flex;gap:5px;flex-shrink:0;">
-          <button class="btn btn-outline btn-sm" data-id="${esc(v.id)}" onclick="editVillage(this.dataset.id)">Edit</button>
-          ${isProtectedVillage(v) ? '' : `<button class="btn btn-danger btn-sm" data-id="${esc(v.id)}" onclick="deleteVillage(this.dataset.id)">Del</button>`}
-        </div>
-      </div>`;
-    }).join('');
-
-  document.getElementById('adminColumnsList').innerHTML = !customColumns.length
-    ? '<small style="color:#777;display:block;padding:6px;">No custom columns added yet.</small>'
-    : customColumns.map((col, idx) =>
-      `<div class="list-row">
-        <b>${idx+1}. ${esc(col)}</b>
-        <div style="display:flex;gap:5px;">
-          <button class="btn btn-outline btn-sm" onclick="renameCustomColumnByIndex(${idx})">Rename</button>
-          <button class="btn btn-danger btn-sm" onclick="deleteCustomColumnByIndex(${idx})">Del</button>
-        </div>
-      </div>`
-    ).join('');
-
-  const qAssign = (document.getElementById('searchVilAssign')?.value || '').toLowerCase();
-  const assignList = db.villages.filter(v => v.nameEn.toLowerCase().includes(qAssign) || v.nameTe.toLowerCase().includes(qAssign));
-  document.getElementById('vilCheckboxes').innerHTML = assignList.map(v =>
-    `<label style="display:inline-flex;align-items:center;gap:5px;margin:3px 10px 3px 0;font-size:.82rem;">
-      <input type="checkbox" ${selectedAssignVillages.has(v.id) ? 'checked' : ''} data-id="${esc(v.id)}" onchange="toggleAssignVil(this.dataset.id,this)" /> ${esc(v.nameEn)}
-    </label>`
-  ).join('');
-
-  document.getElementById('usersList').innerHTML = !cloudProfiles.length
-    ? '<small style="color:#777;">No ASHA users found.</small>'
-    : cloudProfiles.map(p => {
-      const uid = p.id, lid = p.login_id || uid, disp = displayLoginId(lid);
-      const matched = Array.isArray(p.assigned_villages) && p.assigned_villages.length
-        ? p.assigned_villages.map(id => db.villages.find(v => v.id === id)?.nameEn).filter(Boolean).join(', ')
-        : 'Default';
-      return `<div class="list-row">
-        <div><b>${esc(disp)}</b> (${esc(p.full_name || disp)})<div style="font-size:.75rem;color:var(--muted);">Villages: ${esc(matched || 'None')}</div></div>
-        <div style="display:flex;gap:5px;flex-shrink:0;">
-          <button class="btn btn-outline btn-sm" data-id="${esc(lid)}" onclick="loadUserToEdit(this.dataset.id)">Edit</button>
-          <button class="btn btn-danger btn-sm" data-uid="${esc(uid)}" data-disp="${esc(disp)}" onclick="deleteAnmUser(this.dataset.uid,this.dataset.disp)">Del</button>
-        </div>
-      </div>`;
-    }).join('');
-}
-
-function loadUserToEdit(loginId) {
-  const p = cloudProfiles.find(x => (x.login_id || x.id) === loginId);
-  if (!p) return;
-  document.getElementById('newAnmId').value = displayLoginId(p.login_id || '');
-  document.getElementById('newAnmPass').value = '';
-  document.getElementById('newAnmName').value = p.full_name || '';
-  selectedAssignVillages = new Set(Array.isArray(p.assigned_villages) ? p.assigned_villages : []);
-  renderAdminPanel();
-}
-async function saveAnmUser() {
-  if (currentUser?.role !== 'ADMIN') return;
-  const userId = document.getElementById('newAnmId').value.trim();
-  const pass = document.getElementById('newAnmPass').value.trim();
-  const name = document.getElementById('newAnmName').value.trim() || userId;
-  const selected = Array.from(selectedAssignVillages);
-  if (!userId || !selected.length) { alert('Enter User ID and select at least one village.'); return; }
-  try {
-    const msg = await createOrUpdateCloudUser(userId, pass, name, selected);
-    document.getElementById('newAnmId').value = '';
-    document.getElementById('newAnmPass').value = '';
-    document.getElementById('newAnmName').value = '';
-    selectedAssignVillages.clear();
-    await fetchCloudData();
-    alert(msg);
-  } catch (e) { showCloudError(e, 'ASHA User save failed.'); }
-}
-async function deleteAnmUser(uid, disp) {
-  if (currentUser?.role !== 'ADMIN' || !confirm(`Delete ASHA User "${disp}"?`)) return;
-  try {
-    const { error } = await cloud.rpc('admin_delete_asha_user', { p_uid:uid });
-    if (error) throw error;
-    await fetchCloudData();
-  } catch (e) { showCloudError(e, 'ASHA User delete failed.'); }
-}
-
-/* ---- Startup: Admin stays logged in on reload; User logs out on reload ---- */
-(async function boot() {
-  generateCaptcha();
-  try {
-    const { data } = await cloud.auth.getSession();
-    const sess = data?.session;
-    if (sess?.user) {
-      const { data:profile, error } = await cloud.from('profiles').select('*').eq('id', sess.user.id).single();
-      if (!error && profile && profile.active && profile.role === 'ADMIN') {
-        await finishLoginSession({ uid:sess.user.id, email:sess.user.email, profile, displayRole:'ADMIN' });
+    // Reload rule: Admin stays logged in; User (ASHA/ANM) logs out on page reload
+    window.addEventListener("load", async () => {
+      refreshCaptcha();
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) return;
+      const { data: prof } = await sb.from("profiles").select("*").eq("id", session.user.id).single();
+      if (prof && (prof.role || "").toUpperCase() === "ADMIN") {
+        state.session = session;
+        state.profile = prof;
+        enterApp();
       } else {
-        await logout();
+        await sb.auth.signOut();
+      }
+    });
+
+    async function handleLogin() {
+      const id = document.getElementById("loginUserId").value.trim();
+      const pw = document.getElementById("loginPassword").value;
+      const cap = (document.getElementById("captchaInput").value || "").trim().toUpperCase();
+      const err = document.getElementById("loginError");
+      err.classList.add("hidden");
+
+      if (cap !== captchaCode.toUpperCase()) {
+        err.textContent = "Invalid Captcha code. Please try again.";
+        err.classList.remove("hidden");
+        refreshCaptcha();
+        return;
+      }
+      if (!id || !pw) {
+        err.textContent = "Enter User ID and Password.";
+        err.classList.remove("hidden");
+        return;
+      }
+
+      const { data, error } = await sb.auth.signInWithPassword({ email: loginIdToEmail(id), password: pw });
+      if (error || !data.session) {
+        err.textContent = error?.message || "Invalid login";
+        err.classList.remove("hidden");
+        refreshCaptcha();
+        return;
+      }
+      const { data: prof, error: pErr } = await sb.from("profiles").select("*").eq("id", data.user.id).single();
+      if (pErr || !prof || !prof.active) {
+        await sb.auth.signOut();
+        err.textContent = "Account inactive or profile missing.";
+        err.classList.remove("hidden");
+        refreshCaptcha();
+        return;
+      }
+
+      if ((prof.role || "").toUpperCase() === "ADMIN") {
+        state.pendingAuth = { session: data.session, profile: prof };
+        document.getElementById("loginStep1").classList.add("hidden");
+        document.getElementById("otpStep").classList.remove("hidden");
+        document.getElementById("otpEmailText").textContent = data.user.email;
+      } else {
+        state.session = data.session;
+        state.profile = prof;
+        enterApp();
       }
     }
-  } catch (_) {}
-})();
-</script>
+
+    function backToLogin() {
+      sb.auth.signOut();
+      state.pendingAuth = null;
+      clearInterval(emailOtpTimer); clearInterval(qrTimer);
+      document.getElementById("otpStep").classList.add("hidden");
+      document.getElementById("loginStep1").classList.remove("hidden");
+      refreshCaptcha();
+    }
+
+    function switchOtpTab(tab) {
+      document.getElementById("totpPanel").classList.toggle("hidden", tab !== "totp");
+      document.getElementById("emailOtpPanel").classList.toggle("hidden", tab !== "email");
+    }
+
+    function startCountdown(btnId, pillId, labelPrefix, seconds, timerRefSetter) {
+      let s = seconds;
+      const btn = document.getElementById(btnId);
+      const pill = document.getElementById(pillId);
+      pill.classList.remove("hidden");
+      if (btn) btn.disabled = true;
+      const tick = () => {
+        const mm = String(Math.floor(s / 60)).padStart(2, "0");
+        const ss = String(s % 60).padStart(2, "0");
+        pill.textContent = `${labelPrefix}: ${mm}:${ss}`;
+        if (s <= 0) {
+          timerRefSetter(null);
+          if (btn) btn.disabled = false;
+          pill.classList.add("hidden");
+          return;
+        }
+        s--;
+      };
+      tick();
+      const t = setInterval(() => { if (s < 0) clearInterval(t); else tick(); }, 1000);
+      timerRefSetter(t);
+    }
+
+    async function startTotpSetup() {
+      const { data, error } = await sb.auth.mfa.enroll({ factorType: "totp" });
+      if (error) { document.getElementById("otpMsg").innerHTML = `<div class="msg-err">${esc(error.message)}</div>`; return; }
+      state.totpFactorId = data.id;
+      document.getElementById("qrImg").src = data.totp.qr_code;
+      document.getElementById("qrSecret").textContent = "Key: " + data.totp.secret;
+      document.getElementById("qrWrap").classList.remove("hidden");
+      clearInterval(qrTimer);
+      startCountdown("genQrBtn", "qrTimer", "QR Setup Timer", 60, t => qrTimer = t);
+    }
+
+    async function verifyTotp() {
+      const code = document.getElementById("totpCode").value.trim();
+      let fid = state.totpFactorId;
+      if (!fid) {
+        const { data: factors } = await sb.auth.mfa.listFactors();
+        fid = factors?.totp?.find(f => f.status === "verified")?.id;
+      }
+      if (!fid) { document.getElementById("otpMsg").innerHTML = `<div class="msg-err">Generate QR code first.</div>`; return; }
+      const { data: ch, error: cErr } = await sb.auth.mfa.challenge({ factorId: fid });
+      if (cErr) { document.getElementById("otpMsg").innerHTML = `<div class="msg-err">${esc(cErr.message)}</div>`; return; }
+      const { error: vErr } = await sb.auth.mfa.verify({ factorId: fid, challengeId: ch.id, code });
+      if (vErr) { document.getElementById("otpMsg").innerHTML = `<div class="msg-err">Invalid OTP code.</div>`; return; }
+      const { data: { session } } = await sb.auth.getSession();
+      state.session = session || state.pendingAuth.session;
+      state.profile = state.pendingAuth.profile;
+      enterApp();
+    }
+
+    async function sendEmailOtp() {
+      const email = state.pendingAuth.session.user.email;
+      const { error } = await sb.auth.signInWithOtp({ email });
+      if (error) { document.getElementById("otpMsg").innerHTML = `<div class="msg-err">${esc(error.message)}</div>`; return; }
+      document.getElementById("otpMsg").innerHTML = `<div class="msg-ok">OTP sent to ${esc(email)}</div>`;
+      clearInterval(emailOtpTimer);
+      startCountdown("sendEmailOtpBtn", "emailOtpTimer", "Resend OTP in", 60, t => emailOtpTimer = t);
+    }
+
+    async function verifyEmailOtp() {
+      const email = state.pendingAuth.session.user.email;
+      const token = document.getElementById("emailOtpCode").value.trim();
+      const { data, error } = await sb.auth.verifyOtp({ email, token, type: "email" });
+      if (error || !data.session) { document.getElementById("otpMsg").innerHTML = `<div class="msg-err">Invalid or expired OTP.</div>`; return; }
+      state.session = data.session;
+      state.profile = state.pendingAuth.profile;
+      enterApp();
+    }
+
+    function enterApp() {
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("appView").classList.remove("hidden");
+      document.getElementById("userBanner").textContent = `${state.profile.role} • ${state.profile.full_name || state.profile.login_id}`;
+      refreshAll();
+      clearInterval(heartbeatTimer);
+      heartbeat();
+      heartbeatTimer = setInterval(heartbeat, 45000);
+    }
+
+    function goBackView() {
+      const openModal = Array.from(document.querySelectorAll(".modal-backdrop")).find(m => !m.classList.contains("hidden"));
+      if (openModal) { openModal.classList.add("hidden"); return; }
+      if (document.getElementById("searchInput").value || document.getElementById("villageFilter").value !== "ALL" || document.getElementById("genderFilter").value !== "ALL") {
+        document.getElementById("searchInput").value = "";
+        document.getElementById("villageFilter").value = "ALL";
+        document.getElementById("genderFilter").value = "ALL";
+        renderTable();
+      } else if (confirm("Return to Login screen?")) {
+        logout();
+      }
+    }
+
+    async function logout() {
+      clearInterval(heartbeatTimer);
+      await sb.auth.signOut();
+      state.session = null; state.profile = null;
+      document.getElementById("appView").classList.add("hidden");
+      document.getElementById("loginView").classList.remove("hidden");
+      document.getElementById("otpStep").classList.add("hidden");
+      document.getElementById("loginStep1").classList.remove("hidden");
+      refreshCaptcha();
+    }
+
+    async function heartbeat() {
+      if (!state.session) return;
+      try {
+        await sb.from("profiles").update({ last_seen_at: new Date().toISOString() }).eq("id", state.session.user.id);
+        if (isAdmin()) {
+          const { data: profs } = await sb.from("profiles").select("*").neq("role", "ADMIN");
+          if (profs) {
+            state.profiles = profs;
+            const online = profs.filter(p => isOnlineNow(p.last_seen_at)).length;
+            document.getElementById("statOnline").textContent = `${online} Online`;
+            renderUsersList();
+          }
+        }
+      } catch (_) {}
+    }
+
+    async function refreshAll() {
+      const [{ data: vils }, { data: recs }] = await Promise.all([
+        sb.from("villages").select("*").order("name_en"),
+        sb.from("records").select("*").order("family")
+      ]);
+      state.villages = vils || [];
+      state.records = recs || [];
+
+      try {
+        const { data: cols } = await sb.from("custom_columns").select("name,sort_order").order("sort_order");
+        if (Array.isArray(cols)) {
+          state.customColumns = cols.map(c => c.name);
+          localStorage.setItem("asha_custom_cols", JSON.stringify(state.customColumns));
+        }
+      } catch (_) {}
+
+      const admin = isAdmin();
+      document.getElementById("adminCreateBtn").classList.toggle("hidden", !admin);
+      document.getElementById("adminColsBtn").classList.toggle("hidden", !admin);
+      document.getElementById("addPersonBtn").classList.toggle("hidden", !admin);
+      document.getElementById("statOnlineCard").classList.toggle("hidden", !admin);
+
+      // Jamguda & Aliguda users do NOT see "Report any issue" chat
+      const showReport = admin || canUserReportIssue();
+      const repBtn = document.getElementById("reportHeaderBtn");
+      repBtn.classList.toggle("hidden", !showReport);
+      repBtn.textContent = admin ? "💬 Report Messages" : "💬 Report any issue";
+
+      const allowed = getAllowedVillages();
+      const sel = document.getElementById("villageFilter");
+      const prev = sel.value || "ALL";
+      sel.innerHTML = `<option value="ALL">All Assigned Villages (${allowed.length})</option>` +
+        allowed.map(v => `<option value="${esc(v.id)}">${esc(v.name_en)}</option>`).join("");
+      sel.value = allowed.some(v => v.id === prev) ? prev : "ALL";
+
+      renderTable();
+      if (showReport) loadIssueReports();
+      if (admin) heartbeat();
+    }
+
+    function getFilteredRecords() {
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const vId = document.getElementById("villageFilter").value || "ALL";
+      const g = document.getElementById("genderFilter").value || "ALL";
+      const allowedIds = new Set(getAllowedVillages().map(v => v.id));
+
+      return state.records.filter(r => {
+        if (!allowedIds.has(r.village_id)) return false;
+        if (vId !== "ALL" && r.village_id !== vId) return false;
+        if (g !== "ALL" && (r.gender || "").toLowerCase() !== g.toLowerCase()) return false;
+        if (q) {
+          const hay = `${r.name} ${r.family} ${r.relation} ${r.mobile} ${r.aadhaar}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderTable() {
+      const list = getFilteredRecords();
+      const vMap = Object.fromEntries(state.villages.map(v => [v.id, v]));
+      const male = list.filter(r => (r.gender || "").toLowerCase() === "male").length;
+      const female = list.filter(r => (r.gender || "").toLowerCase() === "female").length;
+
+      document.getElementById("statTotal").textContent = list.length;
+      document.getElementById("statMale").textContent = male;
+      document.getElementById("statFemale").textContent = female;
+      document.getElementById("recordListCount").textContent = list.length;
+
+      const showCat = !state.hiddenOptional.has("Category") && list.some(r => (r.category || "").trim());
+      const showSym = !state.hiddenOptional.has("Symptoms");
+      const showTab = !state.hiddenOptional.has("Tablets");
+
+      document.getElementById("tableHead").innerHTML = `<tr>
+        <th>S.No</th><th>Village</th><th>Family</th><th>Person Name</th><th>Father / Husband</th>
+        <th>DOB</th><th style="text-align:center;">Age</th><th>Gender</th>
+        ${showCat ? "<th>Category</th>" : ""}
+        <th>Mobile</th><th>Aadhaar</th>
+        ${showSym ? "<th>Symptoms</th>" : ""}
+        ${showTab ? "<th>Tablets</th>" : ""}
+        ${state.customColumns.map(c => `<th>${esc(c)}</th>`).join("")}
+        ${isAdmin() ? "<th>Actions</th>" : ""}
+      </tr>`;
+
+      document.getElementById("tableBody").innerHTML = list.map((r, i) => {
+        const cf = r.custom_fields || {};
+        return `<tr>
+          <td><b>${i + 1}</b></td>
+          <td>${esc(vMap[r.village_id]?.name_en || r.village_id)}</td>
+          <td><b>${esc(r.family)}</b></td>
+          <td><b>${esc(r.name)}</b></td>
+          <td>${esc(r.relation)}</td>
+          <td>${esc(r.dob)}</td>
+          <td style="text-align:center;"><b>${calcAge(r.dob)}</b></td>
+          <td>${esc(r.gender)}</td>
+          ${showCat ? `<td>${esc(r.category)}</td>` : ""}
+          <td>${esc(r.mobile)}</td>
+          <td><b>${esc(r.aadhaar)}</b></td>
+          ${showSym ? `<td>${esc(r.health_symptoms || r.symptoms || "")}</td>` : ""}
+          ${showTab ? `<td>${esc(r.tablet_names || r.tablets || "")}</td>` : ""}
+          ${state.customColumns.map(c => `<td>${esc(cf[c] || "")}</td>`).join("")}
+          ${isAdmin() ? `<td style="white-space:nowrap;">
+            <button class="btn btn-light" style="padding:4px 8px;font-size:11px;" onclick="openPersonModal('${r.id}')">Edit</button>
+            <button class="btn btn-danger" style="padding:4px 8px;font-size:11px;" onclick="deletePerson('${r.id}')">Del</button>
+          </td>` : ""}
+        </tr>`;
+      }).join("");
+    }
+
+    // PDF Print Column Selector & Print
+    function openPrintColumnModal() {
+      const opts = ["Category", "Symptoms", "Tablets", ...state.customColumns];
+      document.getElementById("printColsChecklist").innerHTML = opts.map(col => `
+        <label style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;margin:6px 0;color:#102416;">
+          <input type="checkbox" class="print-opt-col" value="${esc(col)}" style="width:18px;height:18px;" ${!state.hiddenOptional.has(col) ? "checked" : ""} />
+          ${esc(col)}
+        </label>
+      `).join("");
+      document.getElementById("printModal").classList.remove("hidden");
+    }
+
+    function executePdfPrint() {
+      const chosen = Array.from(document.querySelectorAll(".print-opt-col:checked")).map(el => el.value);
+      closeModal("printModal");
+
+      const list = getFilteredRecords();
+      const vMap = Object.fromEntries(state.villages.map(v => [v.id, v]));
+      const male = list.filter(r => (r.gender || "").toLowerCase() === "male").length;
+      const female = list.filter(r => (r.gender || "").toLowerCase() === "female").length;
+      const vId = document.getElementById("villageFilter").value;
+      const selVil = vMap[vId];
+      const sigName = selVil && !isBaseVillage(selVil) && selVil.signature_name ? selVil.signature_name : DEFAULT_SIG;
+
+      const showCat = chosen.includes("Category");
+      const showSym = chosen.includes("Symptoms");
+      const showTab = chosen.includes("Tablets");
+      const customCols = state.customColumns.filter(c => chosen.includes(c));
+
+      const rows = list.map((r, i) => {
+        const cf = r.custom_fields || {};
+        return `<tr>
+          <td style="text-align:center;">${i + 1}</td>
+          <td>${esc(vMap[r.village_id]?.name_en || r.village_id)}</td>
+          <td><b>${esc(r.family)}</b></td>
+          <td><b>${esc(r.name)}</b></td>
+          <td>${esc(r.relation)}</td>
+          <td>${esc(r.dob)}</td>
+          <td style="text-align:center;"><b>${calcAge(r.dob)}</b></td>
+          <td>${esc(r.gender)}</td>
+          ${showCat ? `<td>${esc(r.category)}</td>` : ""}
+          <td>${esc(r.mobile)}</td>
+          <td><b>${esc(r.aadhaar)}</b></td>
+          ${showSym ? `<td>${esc(r.health_symptoms || r.symptoms || "")}</td>` : ""}
+          ${showTab ? `<td>${esc(r.tablet_names || r.tablets || "")}</td>` : ""}
+          ${customCols.map(c => `<td>${esc(cf[c] || "")}</td>`).join("")}
+        </tr>`;
+      }).join("");
+
+      const w = window.open("", "_blank");
+      w.document.write(`<!DOCTYPE html><html><head><title>OFFICIAL VILLAGE DATA (ASHA) - EXCEL RECORDS REGISTER LIST</title>
+        <style>
+          @page { size: A4 landscape; margin: 7mm; }
+          body { font-family: sans-serif; color: #000; }
+          .hd { text-align:center; border-bottom:2.5px solid #0E4D22; padding-bottom:7px; margin-bottom:8px; }
+          .hd h2 { margin:0 0 4px; font-size:15px; color:#0E4D22; }
+          .counts { font-size:11px; font-weight:700; display:flex; justify-content:center; gap:16px; margin-top:4px; }
+          table { width:100%; border-collapse:collapse; font-size:9px; }
+          th, td { border:1px solid #000; padding:3px 4px; text-align:left; }
+          th { background:#E9F5EC; color:#083516; }
+          .sig-wrap { display:flex; justify-content:flex-end; margin-top:78px; padding-right:24px; page-break-inside:avoid; }
+          .sig-box { text-align:center; min-width:250px; padding-top:24px; }
+          .sig-line { border-top:1.5px solid #000; margin-bottom:6px; }
+        </style></head><body>
+        <div class="hd">
+          <h2>OFFICIAL VILLAGE DATA (ASHA) - EXCEL RECORDS REGISTER LIST</h2>
+          <div>Date: ${new Date().toLocaleDateString("en-IN")} | Village: ${esc(selVil ? selVil.name_en : "All Assigned Villages")}</div>
+          <div class="counts">
+            <span style="color:#0E4D22;">Total Records: ${list.length}</span>
+            <span style="color:#1565C0;">Male: ${male}</span>
+            <span style="color:#AD1457;">Female: ${female}</span>
+          </div>
+        </div>
+        <table><thead><tr>
+          <th>S.No</th><th>Village</th><th>Family</th><th>Person Name</th><th>Father / Husband</th>
+          <th>DOB</th><th>Age</th><th>Gender</th>
+          ${showCat ? "<th>Category</th>" : ""}
+          <th>Mobile</th><th>Aadhaar</th>
+          ${showSym ? "<th>Symptoms</th>" : ""}
+          ${showTab ? "<th>Tablets</th>" : ""}
+          ${customCols.map(c => `<th>${esc(c)}</th>`).join("")}
+        </tr></thead><tbody>${rows}</tbody></table>
+        <div class="sig-wrap"><div class="sig-box"><div class="sig-line"></div><b>${esc(sigName)}</b><div>Signature</div></div></div>
+        <script>window.onload = () => window.print();<\/script></body></html>`);
+      w.document.close();
+    }
+
+    function exportCsv() {
+      const list = getFilteredRecords();
+      const vMap = Object.fromEntries(state.villages.map(v => [v.id, v]));
+      const headers = ["S.No","Village","Family","Person Name","Father/Husband","DOB","Age","Gender","Category","Mobile","Aadhaar","Symptoms","Tablets",...state.customColumns];
+      const csvRows = [headers.join(",")];
+      list.forEach((r, i) => {
+        const cf = r.custom_fields || {};
+        const row = [i+1, vMap[r.village_id]?.name_en||"", r.family, r.name, r.relation, r.dob, calcAge(r.dob), r.gender, r.category||"", r.mobile, r.aadhaar, r.health_symptoms||"", r.tablet_names||"", ...state.customColumns.map(c => cf[c]||"")];
+        csvRows.push(row.map(x => `"${String(x).replace(/"/g,'""')}"`).join(","));
+      });
+      const blob = new Blob(["\uFEFF" + csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = "Official_Village_Data_ASHA.csv"; a.click();
+    }
+
+    // Admin Columns
+    function openColumnsModal() { renderColumnsModal(); document.getElementById("columnsModal").classList.remove("hidden"); }
+    function renderColumnsModal() {
+      document.getElementById("optionalDefaultCols").innerHTML = ["Symptoms","Tablets","Category"].map(c => {
+        const hidden = state.hiddenOptional.has(c);
+        return `<span class="col-chip">${esc(c)} <button class="btn ${hidden ? "btn-primary" : "btn-danger"}" style="padding:2px 8px;font-size:11px;" onclick="toggleOptionalCol('${c}')">${hidden ? "Restore" : "Delete"}</button></span>`;
+      }).join("");
+      document.getElementById("customColsList").innerHTML = state.customColumns.length
+        ? state.customColumns.map(c => `<span class="col-chip">${esc(c)} <button class="btn btn-danger" style="padding:2px 8px;font-size:11px;" onclick="deleteCustomColumn('${esc(c)}')">Delete</button></span>`).join("")
+        : `<div style="font-size:12px;color:#666;">No custom columns yet.</div>`;
+    }
+    function toggleOptionalCol(c) {
+      if (state.hiddenOptional.has(c)) state.hiddenOptional.delete(c); else state.hiddenOptional.add(c);
+      localStorage.setItem("asha_hidden_opt", JSON.stringify([...state.hiddenOptional]));
+      renderColumnsModal(); renderTable();
+    }
+    async function addCustomColumn() {
+      const name = document.getElementById("newColName").value.trim();
+      if (!name) return;
+      if (!state.customColumns.includes(name)) state.customColumns.push(name);
+      localStorage.setItem("asha_custom_cols", JSON.stringify(state.customColumns));
+      document.getElementById("newColName").value = "";
+      try { await sb.from("custom_columns").upsert({ name, sort_order: state.customColumns.length }); } catch (_) {}
+      renderColumnsModal(); renderTable(); toast("Column added!");
+    }
+    async function deleteCustomColumn(name) {
+      if (!confirm(`Delete column "${name}"?`)) return;
+      state.customColumns = state.customColumns.filter(c => c !== name);
+      localStorage.setItem("asha_custom_cols", JSON.stringify(state.customColumns));
+      try { await sb.from("custom_columns").delete().eq("name", name); } catch (_) {}
+      renderColumnsModal(); renderTable(); toast("Column deleted!");
+    }
+
+    // Admin Separate Create Village & ASHA User ID
+    function openCreateVillageUserModal() { renderUsersList(); document.getElementById("villageUserModal").classList.remove("hidden"); }
+    function renderUsersList() {
+      document.getElementById("adminUsersList").innerHTML = state.profiles.map(p => {
+        const online = isOnlineNow(p.last_seen_at);
+        return `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid #D5E6D6;border-radius:10px;margin-bottom:6px;">
+          <div><b>${esc(p.full_name || p.login_id)}</b><div style="font-size:11px;color:#4E6554;">${esc(p.login_id)}</div></div>
+          <span style="font-weight:800;font-size:12px;color:${online ? "#1B7337" : "#78909C"};">${online ? "🟢 Online" : "⚪ Offline"}</span>
+        </div>`;
+      }).join("") || "<small>No ASHA users found.</small>";
+    }
+    async function saveNewVillageAndUser() {
+      const en = document.getElementById("newVilEn").value.trim();
+      const te = document.getElementById("newVilTe").value.trim() || en;
+      const sig = document.getElementById("newVilSig").value.trim();
+      const hasCat = document.getElementById("newVilCat").checked;
+      const uid = document.getElementById("newAshaId").value.trim();
+      const pass = document.getElementById("newAshaPass").value.trim();
+      const uname = document.getElementById("newAshaName").value.trim() || (en + " ASHA");
+      const status = document.getElementById("vuStatus");
+      if (!en) { status.innerHTML = `<div class="msg-err">Enter Village Name.</div>`; return; }
+
+      const vilId = "V" + Date.now();
+      const { error: vErr } = await sb.from("villages").upsert({ id: vilId, name_en: en, name_te: te, has_category: hasCat, is_permanent: false, signature_name: sig });
+      if (vErr) { status.innerHTML = `<div class="msg-err">${esc(vErr.message)}</div>`; return; }
+
+      if (uid && pass) {
+        const { error: uErr } = await sb.rpc("admin_create_asha_user", {
+          p_email: loginIdToEmail(uid), p_password: pass, p_name: uname, p_villages: [vilId]
+        });
+        if (uErr) { status.innerHTML = `<div class="msg-err">Village created, user error: ${esc(uErr.message)}</div>`; return; }
+      }
+      status.innerHTML = `<div class="msg-ok">Village (${esc(en)}) ${uid ? "& ASHA User (" + esc(uid) + ")" : ""} created!</div>`;
+      refreshAll();
+    }
+
+    // Report Any Issue Chat
+    function openReportModal() {
+      document.getElementById("reportModalTitle").textContent = isAdmin() ? "💬 Report Messages Inbox" : "💬 Report any issue";
+      loadIssueReports();
+      document.getElementById("reportModal").classList.remove("hidden");
+    }
+    async function loadIssueReports() {
+      const q = sb.from("issue_reports").select("*").order("created_at", { ascending: true });
+      const { data, error } = isAdmin() ? await q : await q.eq("user_id", state.session.user.id);
+      if (error) return;
+      state.reports = data || [];
+      if (isAdmin() && !state.selectedThreadUserId && state.reports.length) {
+        state.selectedThreadUserId = state.reports[0].user_id;
+      }
+      renderChat();
+    }
+    function renderChat() {
+      const bar = document.getElementById("reportThreadsBar");
+      const box = document.getElementById("chatBox");
+      if (isAdmin()) {
+        const groups = {};
+        state.reports.forEach(r => { groups[r.user_id] = groups[r.user_id] || []; groups[r.user_id].push(r); });
+        const keys = Object.keys(groups);
+        bar.classList.toggle("hidden", keys.length === 0);
+        bar.innerHTML = keys.map(k => {
+          const sample = groups[k][0];
+          const active = k === state.selectedThreadUserId;
+          return `<button class="btn ${active ? "btn-primary" : "btn-light"}" style="padding:5px 10px;font-size:12px;" onclick="state.selectedThreadUserId='${k}';renderChat();">${esc(sample.user_name)} (${esc(sample.village_names)})</button>`;
+        }).join("");
+      } else {
+        bar.classList.add("hidden");
+      }
+      const msgs = isAdmin()
+        ? state.reports.filter(r => r.user_id === state.selectedThreadUserId)
+        : state.reports;
+      box.innerHTML = msgs.map(m => {
+        const me = isAdmin() ? m.sender_role === "ADMIN" : m.sender_role !== "ADMIN";
+        return `<div class="bubble ${me ? "me" : "them"}"><small>${esc(m.sender_role === "ADMIN" ? "ADMIN" : (m.user_name + " • " + m.village_names))}</small>${esc(m.message)}</div>`;
+      }).join("") || `<div style="text-align:center;color:#666;margin:auto;">No messages yet.</div>`;
+      box.scrollTop = box.scrollHeight;
+    }
+    async function sendReportMessage() {
+      const input = document.getElementById("chatDraft");
+      const text = input.value.trim();
+      if (!text) return;
+      const targetMsg = isAdmin() ? state.reports.find(r => r.user_id === state.selectedThreadUserId) : null;
+      const payload = {
+        id: "REP_" + Date.now(),
+        user_id: isAdmin() && targetMsg ? targetMsg.user_id : state.session.user.id,
+        user_name: isAdmin() && targetMsg ? targetMsg.user_name : (state.profile.full_name || state.profile.login_id),
+        village_names: isAdmin() && targetMsg ? targetMsg.village_names : getAllowedVillages().map(v => v.name_en).join(", "),
+        message: text,
+        sender_role: isAdmin() ? "ADMIN" : "USER"
+      };
+      const { error } = await sb.from("issue_reports").insert(payload);
+      if (error) { toast("Run Supabase SQL for chat table first."); return; }
+      input.value = "";
+      loadIssueReports();
+    }
+
+    // Add / Edit / Delete Person (Admin)
+    function openPersonModal(id) {
+      state.editingRecordId = id;
+      const vSel = document.getElementById("pVillage");
+      vSel.innerHTML = state.villages.map(v => `<option value="${esc(v.id)}">${esc(v.name_en)}</option>`).join("");
+      const r = id ? state.records.find(x => x.id === id) : null;
+      document.getElementById("personModalTitle").textContent = r ? "Edit Record" : "Add Person";
+      vSel.value = r?.village_id || state.villages[0]?.id || "";
+      document.getElementById("pFamily").value = r?.family || "";
+      document.getElementById("pName").value = r?.name || "";
+      document.getElementById("pRelation").value = r?.relation || "";
+      document.getElementById("pDob").value = r?.dob || "";
+      document.getElementById("pGender").value = r?.gender || "Female";
+      document.getElementById("pCategory").value = r?.category || "";
+      document.getElementById("pMobile").value = r?.mobile || "";
+      document.getElementById("pAadhaar").value = r?.aadhaar || "";
+      document.getElementById("pSymptoms").value = r?.health_symptoms || "";
+      document.getElementById("pTablets").value = r?.tablet_names || "";
+      const cf = r?.custom_fields || {};
+      document.getElementById("pCustomFields").innerHTML = state.customColumns.map(c => `
+        <div class="field"><label>${esc(c)}</label><input class="p-custom-in" data-col="${esc(c)}" value="${esc(cf[c] || "")}" /></div>
+      `).join("");
+      document.getElementById("personModal").classList.remove("hidden");
+    }
+    async function savePerson() {
+      const cf = {};
+      document.querySelectorAll(".p-custom-in").forEach(el => { if (el.value.trim()) cf[el.dataset.col] = el.value.trim(); });
+      const row = {
+        id: state.editingRecordId || ("R" + Date.now()),
+        village_id: document.getElementById("pVillage").value,
+        family: document.getElementById("pFamily").value.trim().toUpperCase(),
+        name: document.getElementById("pName").value.trim(),
+        relation: document.getElementById("pRelation").value.trim(),
+        dob: document.getElementById("pDob").value,
+        gender: document.getElementById("pGender").value,
+        category: document.getElementById("pCategory").value.trim(),
+        mobile: document.getElementById("pMobile").value.replace(/\D/g, ""),
+        aadhaar: document.getElementById("pAadhaar").value.replace(/\D/g, ""),
+        health_symptoms: document.getElementById("pSymptoms").value.trim(),
+        tablet_names: document.getElementById("pTablets").value.trim(),
+        custom_fields: cf
+      };
+      const { error } = await sb.from("records").upsert(row);
+      if (error) { toast(error.message); return; }
+      closeModal("personModal");
+      refreshAll();
+      toast("Record saved!");
+    }
+    async function deletePerson(id) {
+      if (!confirm("Delete this record?")) return;
+      await sb.from("records").delete().eq("id", id);
+      refreshAll();
+      toast("Record deleted.");
+    }
+  </script>
 </body>
 </html>
