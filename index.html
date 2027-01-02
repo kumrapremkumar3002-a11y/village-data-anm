@@ -58,7 +58,6 @@
   .btn-danger { background:var(--danger); color:#fff; }
   .btn-danger:hover { background:#a61e1e; }
 
-  /* Full-screen wallpaper login & OTP */
   .login-wrap {
     min-height:100vh;
     display:flex;
@@ -117,155 +116,68 @@
   }
   input[type="checkbox"] { width:18px; height:18px; accent-color:var(--primary); cursor:pointer; vertical-align:middle; }
 
-  /* Captcha */
-  .captcha-row {
-    display:flex;
-    align-items:center;
-    gap:8px;
-    margin:5px 0 8px;
-  }
-  #captchaCanvas {
-    border:1px solid #b8d3b9;
-    border-radius:8px;
-    background:#f2f9f2;
-    flex-shrink:0;
-  }
+  .captcha-row { display:flex; align-items:center; gap:8px; margin:5px 0 8px; }
+  #captchaCanvas { border:1px solid #b8d3b9; border-radius:8px; background:#f2f9f2; flex-shrink:0; }
   .captcha-refresh {
-    min-width:44px;
-    height:44px;
-    border-radius:8px;
-    border:1px solid var(--primary);
-    background:#fff;
-    color:var(--primary);
-    font-size:1.15rem;
-    cursor:pointer;
-    display:flex;
-    align-items:center;
-    justify-content:center;
+    min-width:44px; height:44px; border-radius:8px; border:1px solid var(--primary);
+    background:#fff; color:var(--primary); font-size:1.15rem; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
   }
   .captcha-refresh:hover { background:var(--primary-soft); }
 
-  /* Sleek small credits footer */
   .credit-footer {
-    margin-top:14px;
-    padding:7px 10px;
-    border:1px solid #d5e6d6;
-    background:#f8fcf8;
-    border-radius:9px;
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    flex-wrap:wrap;
-    gap:4px 12px;
-    font-size:10px;
-    color:#5d6c5f;
-    letter-spacing:.2px;
+    margin-top:14px; padding:7px 10px; border:1px solid #d5e6d6; background:#f8fcf8;
+    border-radius:9px; display:flex; justify-content:center; align-items:center;
+    flex-wrap:wrap; gap:4px 12px; font-size:10px; color:#5d6c5f; letter-spacing:.2px;
   }
   .credit-footer .cf-item { display:inline-flex; align-items:center; gap:4px; }
   .credit-footer .cf-label { text-transform:uppercase; font-size:9px; opacity:.85; }
   .credit-footer .cf-name { color:var(--primary); font-weight:700; font-size:10px; }
   .credit-footer .cf-dot { color:#a9c4ab; }
 
-  /* Simple OTP segmented switcher */
   .seg-tabs {
-    display:flex;
-    background:#eaf3ea;
-    border-radius:10px;
-    padding:4px;
-    gap:4px;
-    margin-bottom:12px;
-    border:1px solid #cfe2d0;
+    display:flex; background:#eaf3ea; border-radius:10px; padding:4px; gap:4px;
+    margin-bottom:12px; border:1px solid #cfe2d0;
   }
   .seg-tab {
-    flex:1;
-    border:none;
-    background:transparent;
-    color:#3a4e3c;
-    font-weight:700;
-    font-size:.82rem;
-    padding:8px 10px;
-    border-radius:7px;
-    cursor:pointer;
-    transition:.15s;
+    flex:1; border:none; background:transparent; color:#3a4e3c; font-weight:700;
+    font-size:.82rem; padding:8px 10px; border-radius:7px; cursor:pointer; transition:.15s;
   }
-  .seg-tab.active {
-    background:var(--primary);
-    color:#fff;
-    box-shadow:0 2px 6px rgba(25,91,29,.25);
-  }
-  .otp-box {
-    background:#f7fbf7;
-    border:1px solid #d7ead9;
-    border-radius:10px;
-    padding:12px;
-    margin-bottom:10px;
-  }
+  .seg-tab.active { background:var(--primary); color:#fff; box-shadow:0 2px 6px rgba(25,91,29,.25); }
+  .otp-box { background:#f7fbf7; border:1px solid #d7ead9; border-radius:10px; padding:12px; margin-bottom:10px; }
   .qr-wrap { text-align:center; background:#fff; padding:10px; border-radius:8px; border:1px solid #ddd; margin:8px 0; }
   .qr-wrap img { width:160px; height:160px; }
 
   .welcome-toast {
-    position:fixed;
-    top:18px;
-    left:50%;
-    transform:translateX(-50%);
-    background:linear-gradient(135deg,#195b1d,#2e7d32);
-    color:#fff;
-    padding:12px 24px;
-    border-radius:12px;
-    box-shadow:0 10px 28px rgba(0,0,0,.28);
-    z-index:999;
-    text-align:center;
-    border:1.5px solid #a5d6a7;
-    cursor:pointer;
+    position:fixed; top:18px; left:50%; transform:translateX(-50%);
+    background:linear-gradient(135deg,#195b1d,#2e7d32); color:#fff;
+    padding:12px 24px; border-radius:12px; box-shadow:0 10px 28px rgba(0,0,0,.28);
+    z-index:999; text-align:center; border:1.5px solid #a5d6a7; cursor:pointer;
   }
   .welcome-toast h3 { margin:0; font-size:1rem; }
   .welcome-toast small { display:block; margin-top:2px; opacity:.92; font-size:.82rem; }
 
-  /* Hub (Select First) */
   .container { max-width:1380px; margin:16px auto; padding:0 14px 28px; }
   .hub-hero {
-    background:linear-gradient(135deg,#195b1d,#2e7d32);
-    color:#fff;
-    border-radius:16px;
-    padding:20px 22px;
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    flex-wrap:wrap;
-    gap:14px;
-    margin-bottom:16px;
-    box-shadow:0 8px 24px rgba(25,91,29,.22);
+    background:linear-gradient(135deg,#195b1d,#2e7d32); color:#fff; border-radius:16px;
+    padding:20px 22px; display:flex; justify-content:space-between; align-items:center;
+    flex-wrap:wrap; gap:14px; margin-bottom:16px; box-shadow:0 8px 24px rgba(25,91,29,.22);
   }
   .hub-hero h2 { margin:0; font-size:1.3rem; }
   .hub-hero p { margin:4px 0 0; opacity:.9; font-size:.88rem; }
   .hub-card {
-    background:rgba(255,255,255,0.96);
-    border:1px solid var(--border);
-    border-radius:14px;
-    padding:18px;
-    margin-bottom:16px;
-    box-shadow:0 4px 16px rgba(0,0,0,.06);
+    background:rgba(255,255,255,0.96); border:1px solid var(--border); border-radius:14px;
+    padding:18px; margin-bottom:16px; box-shadow:0 4px 16px rgba(0,0,0,.06);
   }
-  .hub-grid {
-    display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
-    gap:12px;
-  }
+  .hub-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; }
   .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:12px; margin-bottom:14px; }
   .stat-box { background:var(--white); border-left:5px solid var(--primary); padding:11px 14px; border-radius:10px; box-shadow:0 2px 6px rgba(0,0,0,.06); }
   .stat-box h2 { margin:0; color:var(--primary); font-size:1.42rem; }
   .stat-box p { margin:3px 0 0; font-size:.82rem; color:var(--muted); }
   .village-tiles { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:10px; }
   .vil-tile {
-    background:#f9fcf9;
-    border:1px solid #d2e4d3;
-    border-radius:10px;
-    padding:12px;
-    cursor:pointer;
-    transition:.15s;
-    display:flex;
-    flex-direction:column;
-    gap:4px;
+    background:#f9fcf9; border:1px solid #d2e4d3; border-radius:10px; padding:12px;
+    cursor:pointer; transition:.15s; display:flex; flex-direction:column; gap:4px;
   }
   .vil-tile:hover { border-color:var(--primary); background:#eef7ee; transform:translateY(-1px); }
   .vil-tile b { color:var(--primary); font-size:.94rem; }
@@ -287,7 +199,6 @@
   tr.selected-row { background:#c8e6c9 !important; }
   .print-header, .print-signature { display:none; }
 
-  /* Modal & Admin Tabs */
   .modal { position:fixed; inset:0; background:rgba(0,0,0,.52); display:flex; align-items:center; justify-content:center; padding:14px; z-index:100; }
   .modal-content { background:var(--white); padding:20px; border-radius:14px; width:100%; max-width:650px; max-height:92vh; overflow-y:auto; box-shadow:0 16px 40px rgba(0,0,0,.28); }
   .admin-tab-panel { padding-top:4px; }
@@ -364,7 +275,7 @@
   </div>
 </div>
 
-<!-- ADMIN OTP SCREEN (Simple 2-Option Switcher) -->
+<!-- ADMIN OTP SCREEN -->
 <div id="adminOtpScreen" class="login-wrap hidden no-print">
   <div class="card" style="max-width:400px;">
     <div class="conf-badge">🛡 Admin Verification</div>
@@ -423,10 +334,9 @@
         <h2 data-i18n="hubTitle">Select Filter Options</h2>
         <p data-i18n="hubSub">Choose Village, Gender & Age group to view the full register.</p>
       </div>
-      <div style="font-size:.82rem;background:rgba(255,255,255,.16);padding:7px 12px;border-radius:10px;" id="hubSessionInfo">Auto-logout in 24h</div>
+      <div style="font-size:.82rem;background:rgba(255,255,255,.16);padding:7px 12px;border-radius:10px;">Online Mode</div>
     </div>
 
-    <!-- Base villages only summary counts (new villages stay hidden until clicked) -->
     <div id="hubStatsWrap" class="stats">
       <div class="stat-box"><h2 id="hubStatTotal">0</h2><p id="hubStatLabel">Total (Aliguda & Jamguda)</p></div>
       <div class="stat-box"><h2 id="hubStatMale">0</h2><p data-i18n="male">Male</p></div>
@@ -583,7 +493,7 @@
   </div>
 </div>
 
-<!-- ADMIN MODAL (4 Tabs: Villages | Columns | Users | Security) -->
+<!-- ADMIN MODAL -->
 <div id="adminModal" class="modal hidden no-print">
   <div class="modal-content">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
@@ -598,7 +508,6 @@
       <button type="button" class="seg-tab" id="admTabSecurity" onclick="switchAdminTab('security')">Security</button>
     </div>
 
-    <!-- Tab 1: Villages -->
     <div id="admPanelVillages" class="admin-tab-panel">
       <h4 style="margin:6px 0;" id="vilFormTitle">Add or Edit Village</h4>
       <input type="hidden" id="editVilId" />
@@ -657,7 +566,6 @@
       <div id="adminVillagesList" class="list-box"></div>
     </div>
 
-    <!-- Tab 2: Custom Columns (Synced with Supabase custom_columns) -->
     <div id="admPanelColumns" class="admin-tab-panel hidden">
       <h4 style="margin:6px 0;">Custom Table &amp; PDF Columns</h4>
       <p style="font-size:.8rem;color:var(--muted);margin:0 0 10px;">
@@ -672,7 +580,6 @@
       <p id="colSyncNote" style="font-size:.76rem;color:var(--muted);margin:8px 0 0;"></p>
     </div>
 
-    <!-- Tab 3: ASHA Users -->
     <div id="admPanelUsers" class="admin-tab-panel hidden">
       <h4 style="margin:6px 0;">ASHA Accounts</h4>
       <input type="text" id="newAnmId" placeholder="ASHA User ID (e.g., Jandaguda@ASHA)" />
@@ -684,11 +591,10 @@
       <div id="usersList" class="list-box"></div>
     </div>
 
-    <!-- Tab 4: Security -->
     <div id="admPanelSecurity" class="admin-tab-panel hidden">
       <h4 style="margin:6px 0;">Security &amp; Session</h4>
       <p style="font-size:.84rem;color:var(--muted);margin:4px 0 12px;">
-        All accounts automatically log out after <b>24 hours</b> of login.
+        Website lo auto-logout undadhu. Page reload chesthe <b>Admin</b> stay avutharu; <b>User</b> automatic ga logout avutharu.
       </p>
       <button class="btn btn-outline" onclick="resetAdminTotp()">Reset Google Authenticator (MFA)</button>
     </div>
@@ -702,8 +608,6 @@ const SB_KEY = 'sb_publishable_0l43HB3bGF_gdZsc7uupTw_3_FuIWQE';
 const cloud = window.supabase.createClient(SB_URL, SB_KEY);
 
 const DEFAULT_OFFICIAL_SIGNATURE = 'M.PARVATHI BAI (ASHA)';
-const SESSION_TIMEOUT_MS = 24 * 60 * 60 * 1000;
-const KEY_LOGIN_TS = 'asha_session_login_ts_v1';
 const KEY_CUSTOM_COLS = 'asha_custom_columns_v1';
 const KEY_VIL_SIGS = 'asha_vil_sigs_v1';
 const KEY_REC_CF = 'asha_rec_cf_v1';
@@ -718,12 +622,10 @@ let customColumns = loadJson(KEY_CUSTOM_COLS, []);
 let cloudProfiles = [];
 let cloudChannel = null;
 let welcomeTimer = null;
-let sessionExpiryTimer = null;
 let isSavingPerson = false;
 let pendingAdminLogin = null;
 let activeTotpFactorId = null;
 let currentCaptcha = '';
-let currentScreen = 'HUB';
 
 const agePresets = [
   {label:'All Ages',min:0,max:150},{label:'0-5',min:0,max:5},{label:'6-14',min:6,max:14},
@@ -751,14 +653,10 @@ const i18n = {
 let db = loadJson('anm_web_db_v2', { villages:[], records:[] });
 
 function loadJson(key, fallback) {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : fallback;
-  } catch (_) { return fallback; }
+  try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+  catch (_) { return fallback; }
 }
-function saveJson(key, val) {
-  try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
-}
+function saveJson(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {} }
 function saveDb() { saveJson('anm_web_db_v2', db); }
 function esc(v) {
   return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
@@ -777,14 +675,9 @@ function resolvedSignatureForVillage(v) {
 }
 function resolvedSignatureForRecords(targetRecords) {
   const vFilter = document.getElementById('villageFilter')?.value || 'ALL';
-  if (vFilter !== 'ALL') {
-    const v = db.villages.find(x => x.id === vFilter);
-    return resolvedSignatureForVillage(v);
-  }
+  if (vFilter !== 'ALL') return resolvedSignatureForVillage(db.villages.find(x => x.id === vFilter));
   const uniq = [...new Set((targetRecords || []).map(r => r.villageId))];
-  if (uniq.length === 1) {
-    return resolvedSignatureForVillage(db.villages.find(x => x.id === uniq[0]));
-  }
+  if (uniq.length === 1) return resolvedSignatureForVillage(db.villages.find(x => x.id === uniq[0]));
   return DEFAULT_OFFICIAL_SIGNATURE;
 }
 function isMissingTableErr(err) {
@@ -858,11 +751,6 @@ function showCloudError(err, prefix='') {
   console.error(prefix, err);
   alert((prefix ? prefix + '\n' : '') + (err?.message || String(err)));
 }
-function sessionExpiredMsg() {
-  return isTelugu
-    ? '24 గంటలు పూర్తయ్యాయి. దయచేసి మళ్లీ లాగిన్ చేయండి.'
-    : 'Session expired after 24 hours. Please login again.';
-}
 
 /* ---- Captcha ---- */
 function generateCaptcha() {
@@ -894,9 +782,7 @@ function generateCaptcha() {
   }
   for (let i = 0; i < code.length; i++) {
     ctx.save();
-    const x = 22 + i * 32;
-    const y = 28 + (Math.random() * 6 - 3);
-    ctx.translate(x, y);
+    ctx.translate(22 + i * 32, 28 + (Math.random() * 6 - 3));
     ctx.rotate((Math.random() * 24 - 12) * Math.PI / 180);
     ctx.font = 'bold 23px monospace';
     ctx.fillStyle = i % 2 === 0 ? '#195b1d' : '#2e5f32';
@@ -904,32 +790,6 @@ function generateCaptcha() {
     ctx.restore();
   }
 }
-
-/* ---- 24h Session Expiry ---- */
-function scheduleSessionExpiry(loginTs) {
-  if (sessionExpiryTimer) clearTimeout(sessionExpiryTimer);
-  const remaining = SESSION_TIMEOUT_MS - (Date.now() - loginTs);
-  if (remaining <= 0) {
-    logout(sessionExpiredMsg());
-    return;
-  }
-  sessionExpiryTimer = setTimeout(() => logout(sessionExpiredMsg()), remaining);
-  const hrs = Math.max(1, Math.ceil(remaining / (60 * 60 * 1000)));
-  const info = document.getElementById('hubSessionInfo');
-  if (info) info.innerText = isTelugu ? `ఆటో-లాగ్‌అవుట్: ${hrs} గం.` : `Auto-logout in ~${hrs}h`;
-}
-function checkSessionExpiry() {
-  if (!currentUser) return false;
-  const ts = Number(localStorage.getItem(KEY_LOGIN_TS) || '0');
-  if (!ts || Date.now() - ts >= SESSION_TIMEOUT_MS) {
-    logout(sessionExpiredMsg());
-    return true;
-  }
-  scheduleSessionExpiry(ts);
-  return false;
-}
-document.addEventListener('visibilitychange', () => { if (!document.hidden) checkSessionExpiry(); });
-window.addEventListener('focus', () => checkSessionExpiry());
 
 /* ---- Language ---- */
 function toggleLang() {
@@ -977,10 +837,7 @@ async function fetchCustomColumnsCloud() {
       .select('name,sort_order')
       .order('sort_order', { ascending:true })
       .order('name', { ascending:true });
-    if (error) {
-      if (isMissingTableErr(error)) return null;
-      return null;
-    }
+    if (error) return null;
     const cols = [];
     (data || []).forEach(row => {
       const n = String(row.name || '').trim();
@@ -1046,7 +903,6 @@ async function fetchCloudData() {
 }
 
 async function syncCloudNow() {
-  if (checkSessionExpiry()) return;
   try { await fetchCloudData(); showWelcome(isTelugu ? 'డేటా అప్‌డేట్ అయింది' : 'Synced latest cloud data'); }
   catch (e) { showCloudError(e, 'Sync failed.'); }
 }
@@ -1060,8 +916,8 @@ async function startRealtime() {
     .subscribe();
 }
 
-/* ---- Auth ---- */
-async function finishLoginSession(loginData, existingTs = null) {
+/* ---- Auth (No auto-logout on website) ---- */
+async function finishLoginSession(loginData) {
   const { uid, email, profile, displayRole } = loginData;
   const assignedVils = Array.isArray(profile.assigned_villages)
     ? profile.assigned_villages
@@ -1073,10 +929,6 @@ async function finishLoginSession(loginData, existingTs = null) {
   };
   pendingAdminLogin = null;
   activeTotpFactorId = null;
-
-  const loginTs = existingTs || Date.now();
-  localStorage.setItem(KEY_LOGIN_TS, String(loginTs));
-  scheduleSessionExpiry(loginTs);
 
   document.getElementById('loginScreen').classList.add('hidden');
   document.getElementById('adminOtpScreen').classList.add('hidden');
@@ -1225,16 +1077,14 @@ async function handleLogin() {
   }
 }
 
-async function logout(expiredMsg = '') {
-  if (sessionExpiryTimer) { clearTimeout(sessionExpiryTimer); sessionExpiryTimer = null; }
-  localStorage.removeItem(KEY_LOGIN_TS);
+async function logout(msg = '') {
   if (cloudChannel) { try { await cloud.removeChannel(cloudChannel); } catch (_) {} cloudChannel = null; }
   try { await cloud.auth.signOut(); } catch (_) {}
   currentUser = null; selectedIds.clear(); cloudProfiles = []; pendingAdminLogin = null; activeTotpFactorId = null;
   document.getElementById('appScreen').classList.add('hidden');
   document.getElementById('adminOtpScreen').classList.add('hidden');
   document.getElementById('loginScreen').classList.remove('hidden');
-  document.getElementById('loginErr').innerText = expiredMsg || '';
+  document.getElementById('loginErr').innerText = msg || '';
   generateCaptcha();
 }
 
@@ -1258,10 +1108,7 @@ function populateVillageSelectors() {
   const optionsHtml = allowed.length === 1
     ? `<option value="${esc(allowed[0].id)}">${esc(isTelugu ? allowed[0].nameTe : allowed[0].nameEn)}</option>`
     : `<option value="ALL">${isTelugu ? 'అన్ని గ్రామాలు' : 'All Assigned Villages'} (${allowed.length})</option>` +
-      allowed.map(v => {
-        const label = isTelugu ? v.nameTe : v.nameEn;
-        return `<option value="${esc(v.id)}">${esc(label)}</option>`;
-      }).join('');
+      allowed.map(v => `<option value="${esc(v.id)}">${esc(isTelugu ? v.nameTe : v.nameEn)}</option>`).join('');
 
   ['hubVillageSelect','villageFilter'].forEach(id => {
     const el = document.getElementById(id);
@@ -1296,8 +1143,6 @@ function renderHub() {
   renderAgeChips('hubAgeChips', true);
   const allowed = getAllowedVillages();
   const selVil = document.getElementById('hubVillageSelect')?.value || 'ALL';
-
-  // Count Privacy: On ALL, show only Aliguda & Jamguda counts. New villages show counts ONLY after opening them.
   const baseVils = allowed.filter(v => isBaseProtectedVillage(v));
   const statsWrap = document.getElementById('hubStatsWrap');
   let showStats = false;
@@ -1322,7 +1167,6 @@ function renderHub() {
     document.getElementById('hubStatFemale').innerText = subset.filter(r => r.gender === 'Female').length;
   }
 
-  // Village Directory Tiles (hide counts for non-base villages)
   document.getElementById('villageTiles').innerHTML = allowed.map(v => {
     const isBase = isBaseProtectedVillage(v);
     const cnt = isBase ? db.records.filter(r => r.villageId === v.id).length : null;
@@ -1348,7 +1192,6 @@ function openPersonListView() {
   document.getElementById('genderFilter').value = document.getElementById('hubGenderSelect').value;
   document.getElementById('minAge').value = document.getElementById('hubMinAge').value;
   document.getElementById('maxAge').value = document.getElementById('hubMaxAge').value;
-  currentScreen = 'LIST';
   document.getElementById('hubView').classList.add('hidden');
   document.getElementById('listView').classList.remove('hidden');
   document.getElementById('backHubBtn').style.display = '';
@@ -1364,7 +1207,6 @@ function quickOpenVillage(vilId) {
   openPersonListView();
 }
 function backToHub() {
-  currentScreen = 'HUB';
   document.getElementById('listView').classList.add('hidden');
   document.getElementById('hubView').classList.remove('hidden');
   document.getElementById('backHubBtn').style.display = 'none';
@@ -1403,12 +1245,7 @@ function renderTable() {
     `<th>${isTelugu ? 'లింగం' : 'Gender'}</th>`
   ];
   if (showCat) headCols.push(`<th>${isTelugu ? 'కేటగిరీ' : 'Category'}</th>`);
-  headCols.push(
-    `<th>Mobile</th>`,
-    `<th>Aadhaar</th>`,
-    `<th>Symptoms</th>`,
-    `<th>Tablets</th>`
-  );
+  headCols.push(`<th>Mobile</th>`, `<th>Aadhaar</th>`, `<th>Symptoms</th>`, `<th>Tablets</th>`);
   customColumns.forEach(col => headCols.push(`<th>${esc(col)}</th>`));
   if (isAdmin) headCols.push(`<th class="no-print">Actions</th>`);
   document.getElementById('recordsHead').innerHTML = `<tr>${headCols.join('')}</tr>`;
@@ -1483,14 +1320,10 @@ function printSelectedRecords() {
   const scope = document.getElementById('printScope').value;
   const onlySelected = scope === 'SELECTED';
   if (onlySelected && selectedIds.size === 0) { alert('Please select records first.'); return; }
-  const target = onlySelected
-    ? currentFilteredRecords.filter(r => selectedIds.has(r.id))
-    : currentFilteredRecords;
-  const rows = document.querySelectorAll('#recordsBody tr');
+  const target = onlySelected ? currentFilteredRecords.filter(r => selectedIds.has(r.id)) : currentFilteredRecords;
   let sn = 1;
-  rows.forEach(row => {
-    const id = row.getAttribute('data-id');
-    const show = !onlySelected || selectedIds.has(id);
+  document.querySelectorAll('#recordsBody tr').forEach(row => {
+    const show = !onlySelected || selectedIds.has(row.getAttribute('data-id'));
     if (show) { row.classList.remove('hide-on-print'); row.querySelector('.sno-cell').innerText = sn++; }
     else row.classList.add('hide-on-print');
   });
@@ -1506,9 +1339,7 @@ function printSelectedRecords() {
 
 function csvCell(v) { return `"${String(v ?? '').replace(/"/g,'""')}"`; }
 function exportToExcel() {
-  const target = selectedIds.size > 0
-    ? currentFilteredRecords.filter(r => selectedIds.has(r.id))
-    : currentFilteredRecords;
+  const target = selectedIds.size > 0 ? currentFilteredRecords.filter(r => selectedIds.has(r.id)) : currentFilteredRecords;
   if (!target.length) { alert('No records available to export.'); return; }
   const showCat = shouldShowCategoryColumn();
   const headers = ['S.No','Village','Family No','Person Name','Father / Husband','DOB','Age','Gender'];
@@ -1588,7 +1419,6 @@ async function importFromExcel(event) {
   event.target.value = '';
 }
 
-/* ---- Resilient Supabase Helpers (strip missing optional columns) ---- */
 async function upsertRecordsSafe(rows) {
   let payload = rows.map(r => ({ ...r }));
   for (let i = 0; i < 3; i++) {
@@ -1619,8 +1449,7 @@ async function upsertVillagesSafe(rows) {
 
 /* ---- Person CRUD ---- */
 function toggleCategoryField() {
-  const vId = document.getElementById('pVillage').value;
-  const vil = db.villages.find(v => v.id === vId);
+  const vil = db.villages.find(v => v.id === document.getElementById('pVillage').value);
   const wrap = document.getElementById('pCategoryWrap');
   if (vil && vil.hasCategory) wrap.classList.remove('hidden');
   else { wrap.classList.add('hidden'); document.getElementById('pCategory').value = ''; }
@@ -1634,8 +1463,7 @@ function openPersonModal(id = null) {
   document.getElementById('pVillage').innerHTML = db.villages.map(v => `<option value="${esc(v.id)}">${esc(v.nameEn)} (${esc(v.nameTe)})</option>`).join('');
   let cfValues = {};
   if (id) {
-    const r = db.records.find(x => x.id === id);
-    if (!r) return;
+    const r = db.records.find(x => x.id === id); if (!r) return;
     cfValues = r.customFields || {};
     document.getElementById('personModalTitle').innerText = 'Edit Record';
     document.getElementById('editId').value = r.id;
@@ -1700,7 +1528,6 @@ async function savePerson() {
       const val = inp.value.trim();
       if (col && val) customFields[col] = val;
     });
-
     const localFields = loadJson(KEY_REC_CF, {});
     if (Object.keys(customFields).length > 0) localFields[id] = customFields;
     else delete localFields[id];
@@ -1761,8 +1588,7 @@ async function addCustomColumn() {
 
 async function renameCustomColumnByIndex(idx) {
   if (currentUser?.role !== 'ADMIN') return;
-  const oldName = customColumns[idx];
-  if (!oldName) return;
+  const oldName = customColumns[idx]; if (!oldName) return;
   const rawNew = prompt(`Rename column "${oldName}" to:`, oldName);
   if (rawNew == null) return;
   const newName = rawNew.trim();
@@ -1770,7 +1596,6 @@ async function renameCustomColumnByIndex(idx) {
   if (newName.toLowerCase() !== oldName.toLowerCase() && customColumns.some(c => c.toLowerCase() === newName.toLowerCase())) {
     alert(`Column "${newName}" already exists.`); return;
   }
-
   customColumns = customColumns.map((c, i) => i === idx ? newName : c);
   saveJson(KEY_CUSTOM_COLS, customColumns);
 
@@ -1779,11 +1604,9 @@ async function renameCustomColumnByIndex(idx) {
   db.records.forEach(r => {
     const cf = { ...(r.customFields || {}) };
     if (oldName in cf) {
-      const val = cf[oldName];
-      delete cf[oldName];
+      const val = cf[oldName]; delete cf[oldName];
       if (val) cf[newName] = val;
-      r.customFields = cf;
-      localFields[r.id] = cf;
+      r.customFields = cf; localFields[r.id] = cf;
       changedRows.push({
         id:r.id, village_id:r.villageId, family:r.family, name:r.name, relation:r.relation||'',
         dob:normalizeDobToISO(r.dob)||null, gender:r.gender, mobile:r.mobile, aadhaar:r.aadhaar,
@@ -1811,7 +1634,6 @@ async function deleteCustomColumnByIndex(idx) {
   if (currentUser?.role !== 'ADMIN') return;
   const colName = customColumns[idx];
   if (!colName || !confirm(`Remove column "${colName}" and its values?`)) return;
-
   customColumns = customColumns.filter((_, i) => i !== idx);
   saveJson(KEY_CUSTOM_COLS, customColumns);
 
@@ -1820,8 +1642,7 @@ async function deleteCustomColumnByIndex(idx) {
   db.records.forEach(r => {
     const cf = { ...(r.customFields || {}) };
     if (colName in cf) {
-      delete cf[colName];
-      r.customFields = cf;
+      delete cf[colName]; r.customFields = cf;
       if (Object.keys(cf).length) localFields[r.id] = cf;
       else delete localFields[r.id];
       changedRows.push({
@@ -1979,11 +1800,10 @@ function renderAdminPanel() {
       const typeBadge = isBaseProtectedVillage(v)
         ? `<span class="badge badge-green">Core</span>`
         : (v.isPermanent ? `<span class="badge badge-red">Permanent</span>` : `<span class="badge badge-gray">Temporary</span>`);
-      const sigTxt = resolvedSignatureForVillage(v);
       return `<div class="list-row">
         <div>
           <b>${idx+1}. ${esc(v.nameEn)}</b> (${esc(v.nameTe)}) ${catBadge}${typeBadge}
-          <div style="font-size:.75rem;color:var(--muted);">Sign: ${esc(sigTxt)}</div>
+          <div style="font-size:.75rem;color:var(--muted);">Sign: ${esc(resolvedSignatureForVillage(v))}</div>
         </div>
         <div style="display:flex;gap:5px;flex-shrink:0;">
           <button class="btn btn-outline btn-sm" data-id="${esc(v.id)}" onclick="editVillage(this.dataset.id)">Edit</button>
@@ -2064,22 +1884,18 @@ async function deleteAnmUser(uid, disp) {
   } catch (e) { showCloudError(e, 'ASHA User delete failed.'); }
 }
 
-/* ---- Startup (Restore session within 24h) ---- */
+/* ---- Startup: Admin stays logged in on reload; User logs out on reload ---- */
 (async function boot() {
   generateCaptcha();
   try {
     const { data } = await cloud.auth.getSession();
     const sess = data?.session;
     if (sess?.user) {
-      const loginTs = Number(localStorage.getItem(KEY_LOGIN_TS) || '0');
-      if (!loginTs || Date.now() - loginTs >= SESSION_TIMEOUT_MS) {
-        await logout(sessionExpiredMsg());
-        return;
-      }
       const { data:profile, error } = await cloud.from('profiles').select('*').eq('id', sess.user.id).single();
-      if (!error && profile && profile.active && ['ADMIN','ANM','ASHA'].includes(profile.role)) {
-        const displayRole = profile.role === 'ANM' ? 'ASHA' : profile.role;
-        await finishLoginSession({ uid:sess.user.id, email:sess.user.email, profile, displayRole }, loginTs);
+      if (!error && profile && profile.active && profile.role === 'ADMIN') {
+        await finishLoginSession({ uid:sess.user.id, email:sess.user.email, profile, displayRole:'ADMIN' });
+      } else {
+        await logout();
       }
     }
   } catch (_) {}
